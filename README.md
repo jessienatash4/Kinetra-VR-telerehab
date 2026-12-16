@@ -15,10 +15,6 @@ It works in four steps:
 
 Kinetra is a training and monitoring aid. It is not a diagnostic device.
 
-**Learn more**
-
-- [Project handoff document](docs/Telerehabilitation_Project_Handoff.md): system overview and technical documentation
-
 **Maintainer.** Jessie ([@jessienatash4](https://github.com/jessienatash4)).
 
 ---
