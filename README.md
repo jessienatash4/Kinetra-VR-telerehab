@@ -17,7 +17,7 @@ Kinetra is a training and monitoring aid. It is not a diagnostic device.
 
 **Learn more**
 
-- [Project handoff document](docs/Telerehabilitation_Project_Handoff.md): full system specification and progress log
+- [Project handoff document](docs/Telerehabilitation_Project_Handoff.md): system overview and technical documentation
 
 **Maintainer.** Jessie ([@jessienatash4](https://github.com/jessienatash4)).
 
@@ -45,13 +45,15 @@ The mirror therapy activity follows the usual clinical idea: the patient watches
 
 [#activities](#activities)
 
-| Activity | What the patient does | What is measured |
-| --- | --- | --- |
-| Painting | Follow a blue line with the index fingertip | Line accuracy, smoothness |
-| Cooking | Each open-close repetition cuts one slice of carrot | Repetitions, flexibility |
-| Guitar | Press strings and frets with the fingertips | Finger spread and extension range |
-| Blocks | Pinch thumb and index to pick up, release to place and stack | Pinch control, smoothness |
-| Mirror therapy (adjunct) | Move the healthy hand; a mirrored avatar shows the other side. Tasks alternate: open-close, raise-lower arm, touch a target, turn a knob | Points per on-tempo repetition, stars when the affected side starts to follow, onset latency, symmetry |
+The current build includes five rehabilitation activities configured in `evaluator.py`.
+
+| Activity | Exercise interaction | Rehabilitation focus | Duration | Target repetitions |
+| --- | --- | --- | ---: | ---: |
+| Painting a Landscape (`Melukis Pemandangan`) | Guide the virtual brush along a curved sky line. | Fine coordination of the index finger and thumb while holding a virtual brush. | 15 min | 15 |
+| Safe Cooking (`Memasak Aman`) | Stabilize the fingers on the virtual cutting board before making a cutting movement. | Grip positioning and safe cutting practice in a virtual environment. | 15 min | 15 |
+| Playing Guitar (`Bermain Gitar`) | Extend the fingers to press the virtual strings. | Finger extension and range of movement across the five fingers, with wrist movement. | 10 min | 15 |
+| Daily Block Stacking (`Susun Balok Harian`) | Lift a block with a stable grip and place it carefully. | Controlled lifting and placement of small objects, relevant to activities such as eating and dressing. | 12 min | 15 |
+| Virtual Mirror Therapy (`Terapi Cermin Virtual`) | Move the healthy hand while the avatar mirrors the movement on the affected side. Tasks alternate between opening and closing, raising and lowering the arm, touching a target, and turning a knob. | Bilateral movement practice and observation of the affected side's response to mirrored movement. | 10 min | 20 |
 
 ## Method
 
@@ -176,31 +178,6 @@ Kinetra/
 ├── data/              # Sessions and raw recordings (local, not for GitHub)
 └── *.glb              # 3D models (hand, easel, view)
 ```
-
-## What's next
-
-[#whats-next](#whats-next)
-
-| # | Planned upgrade | Why it matters |
-| --- | --- | --- |
-| 1 | **Calibrate with healthy volunteers**, then patients under ethical clearance | Every threshold is a starting value. Real recordings are needed before scores mean anything clinically. |
-| 2 | **Add body pose** (MediaPipe Pose, landmarks 11 to 16) | Raising the arm and turning the forearm are measured only indirectly from the hand today. |
-| 3 | **Headset with two-hand tracking** | Removes the webcam angle limits and makes the mirror illusion more convincing. |
-| 4 | **Link to the resistance kit** | When the affected side starts to move in mirror therapy, the same movement can be trained actively against resistance. |
-| 5 | **Pre and post assessments** (Fugl-Meyer UE, ARAT; tonus by MAS, scored by the therapist) | Needed to show whether the program changes function. |
-| 6 | **Trained gesture recognition** | Rule-based gestures can fail on stiff hands. A small trained model could be more tolerant. |
-
-## Limitations
-
-[#limitations](#limitations)
-
-- Joint angles from a single webcam are estimates, not goniometer measurements. Hands pointing at the camera, occlusion and poor lighting reduce accuracy.
-- The normative ROM tables describe healthy adults. They are a reference ceiling, not a target for every patient; the fraction used for training must be set by a physiotherapist.
-- In mirror therapy only the healthy side is tracked reliably. If the affected side does not move or is not visible, there is no measurement from that side. The knob task is most accurate when the forearm points toward the camera.
-- Handedness labels should be checked on each setup, as described above.
-- Tracking quality has been checked with synthetic data and a blank webcam frame; it has not yet been validated on real patient hands.
-- Session data are health data. They are stored locally in `data/` and should not be committed to a public repository.
-- Test with healthy volunteers first. Real patients need ethical approval and supervision by medical staff. Keep VR sessions short and seated, and stop if the patient feels dizzy, nauseous or confused. Therapists should screen for neglect or visuospatial problems before mirror therapy.
 
 ## Questions or ideas?
 
