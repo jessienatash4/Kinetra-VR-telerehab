@@ -52,6 +52,13 @@
       b.setAttribute("aria-pressed", b.dataset.k === s.activity ? "true" : "false");
       b.disabled = live;
     });
+    var isMir = s.activity === "mirror";
+    $("mirrorCard").style.display = isMir ? "block" : "none";
+    $("repLabel").textContent = isMir ? "Repetisi (semua tugas)" : "Repetisi buka-tutup";
+    if (isMir && s.mirror_cfg) {
+      [["mirSide", "side"], ["mirTempo", "tempo"], ["mirTaskSel", "task"]].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = s.mirror_cfg[p[1]]; });
+      $("mirSide").disabled = live;
+    }
     if (curAct !== s.activity) { curAct = s.activity; renderActInfo(s.activity); $("kAcc").textContent = s.activity === "melukis" ? "Akurasi garis" : "Akurasi (khusus melukis)"; }
     $("bStart").disabled = live;
     $("bPause").disabled = !live;
@@ -81,6 +88,15 @@
     $("fbIcon").textContent = GP.STATUS_ICON[st] || "back_hand";
     $("fbTitle").textContent = ev.title || "";
     $("fbSub").textContent = ev.sub || "";
+    var mi = d.mirror;
+    if (mi) {
+      $("mirTask").textContent = mi.task_nama + " " + mi.task_reps + "/" + mi.reps_per_task;
+      $("mirPts").textContent = mi.points; $("mirStars").textContent = mi.stars;
+      $("mirLat").textContent = mi.latency_s == null ? "-" : mi.latency_s;
+      $("mirSym").textContent = mi.symmetry == null ? "-" : Math.round(mi.symmetry);
+      $("mirNote").textContent = (mi.healthy_found ? "Sisi sehat terdeteksi" : "Sisi sehat belum terdeteksi") + " · " +
+        (mi.affected_found ? "sisi terdampak terlihat" : "sisi terdampak tidak terlihat") + " · ikut bergerak " + mi.followed + "/" + mi.eligible;
+    }
     if (!d.tracking) {
       ["vFlex", "vSmooth", "vSpeed", "vAcc", "vJit"].forEach(function (i) { $(i).textContent = "-"; });
       $("vJitMm").textContent = "-"; $("vCoords").textContent = "x - y - z -";
@@ -130,6 +146,9 @@
         h = '<h2 id="dlgTitle">Sesi selesai: ' + r.nama_aktivitas + '</h2><p class="muted">' + (r.pasien || "-") + " · " + GP.fmtTime(r.durasi_detik) + ' · <span class="badge ' + (r.baik ? "ok" : "warn") + '">' + (r.baik ? "hasil baik" : "perlu penyesuaian") + "</span></p>" +
           '<div class="tiles">' + tile("Repetisi", r.repetisi + " / " + r.target_repetisi) + tile("Fleksibilitas", r.fleksibilitas_pct, "%") + tile("Kelancaran", r.kelancaran_pct, "%") +
           tile("Kecepatan", r.kecepatan_cms, "cm/dtk") + tile("Rentang gerak", r.rom_deg, "°") + tile("Akurasi", r.akurasi_pct, "%") + "</div>" +
+          (r.mirror ? '<div class="tiles" style="margin-top:8px">' + tile("Poin", r.mirror.poin) + tile("Bintang", r.mirror.bintang) +
+            tile("Sisi terdampak ikut", r.mirror.ikut_bergerak + " / " + r.mirror.kesempatan_ikut) +
+            tile("Latensi onset", r.mirror.latensi_onset_median_s, "dtk") + tile("Simetri", r.mirror.simetri_pct, "%") + "</div>" : "") +
           "<h3>Rekomendasi otomatis</h3><ul class=\"plain\">" + r.rekomendasi.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>" +
           '<div class="ctrls"><a class="btn" href="/report">Buka laporan</a><button class="btn primary" id="dOk">Tutup</button></div>';
       }
@@ -148,6 +167,8 @@
   $("bPause").addEventListener("click", function () { cmd({ cmd: last && last.session.state === "paused" ? "resume" : "pause" }); });
   $("bStop").addEventListener("click", function () { cmd({ cmd: "stop" }); });
   $("bCal").addEventListener("click", function () { cmd({ cmd: "recalibrate" }); });
+  function mirCfg() { cmd({ cmd: "mirror_cfg", side: $("mirSide").value, tempo: $("mirTempo").value, task: $("mirTaskSel").value }); }
+  ["mirSide", "mirTempo", "mirTaskSel"].forEach(function (id) { $(id).addEventListener("change", mirCfg); });
   $("bReps").addEventListener("click", function () { cmd({ cmd: "reset_reps" }); });
   $("tol").addEventListener("input", function () {
     $("tolV").textContent = this.value; var v = +this.value;

@@ -1,11 +1,11 @@
-/* vr.js - dunia 3D di HP: tangan virtual, 4 aktivitas, mode stereo untuk holder cardboard.
+/* vr.js - dunia 3D di HP: tangan virtual, 5 aktivitas (termasuk terapi cermin), mode stereo untuk holder cardboard.
    Pemetaan landmark -> dunia:  x=(lx-0.5)*SCALE*aspek, y=-(ly-0.5)*SCALE, z=-lz*SCALE*aspek
    Kamera berada di z=0.52 menghadap titik asal. Memerlukan three.min.js (r149, global THREE). */
 window.VRWorld = (function () {
   "use strict";
   var TIPS = { 4: 1, 8: 1, 12: 1, 16: 1, 20: 1 };
   var TIP_COLOR = [0xf0b34a, 0x3cc8c0, 0x7cc4ff, 0xc89bff, 0xff8fa3];
-  var opt = { scale: 0.5, eye: 0.02, lens: false, k1: 0.22, k2: 0.06 };
+  var opt = { scale: 0.5, eye: 0.02, lens: false, k1: 0.22, k2: 0.06, flipAvatar: false }; // flipAvatar: true bila avatar cermin tampak seperti tangan sisi yang sama
   var BASE = new THREE.Vector3(0, 0, 0.52);
 
   var renderer, scene, camera, rt, postScene, postCam, postMat;
@@ -223,6 +223,20 @@ window.VRWorld = (function () {
       var bl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), mat(colors[k], { r: 0.45 })); bl.userData = { vy: 0, home: new THREE.Vector3(-0.17 + k * 0.085, -0.175, 0) };
       bl.position.copy(bl.userData.home); b.add(bl); b.userData.blocks.push(bl);
     }
+    // --- terapi cermin: meja, garis cermin, dua avatar (hand/hand2), titik target, kenop, bola
+    var mg = new THREE.Group(); props.mirror = mg; scene.add(mg);
+    var mtable = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.3), mat(0x8a6a4a)); mtable.position.set(0, -0.21, 0); mg.add(mtable);
+    var mline = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.012, 0.3), mat(0xffffff, { e: 0x335577 })); mline.position.set(0, -0.198, 0); mg.add(mline);
+    var mu = mg.userData; mu.targets = []; mu.knobs = []; mu.balls = []; mu.goals = [];
+    for (var mi = 0; mi < 2; mi++) {
+      var tg = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf0b34a, transparent: true, opacity: 0.9 })); tg.visible = false; mg.add(tg); mu.targets.push(tg);
+      var kn = new THREE.Group();
+      var kb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 24), mat(0x6aa9ff, { r: 0.4 })); kb.rotation.x = Math.PI / 2; kn.add(kb);
+      var kt = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.035, 0.008), mat(0xffffff)); kt.position.set(0, 0.025, 0.014); kn.add(kt);
+      kn.visible = false; mg.add(kn); mu.knobs.push(kn);
+      var bl2 = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 20), new THREE.MeshStandardMaterial({ color: 0xef6b5e, roughness: 0.6, transparent: true, opacity: 0.8 })); bl2.visible = false; mg.add(bl2); mu.balls.push(bl2);
+      var gl2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.004), new THREE.MeshBasicMaterial({ color: 0x3cc8c0 })); gl2.visible = false; mg.add(gl2); mu.goals.push(gl2);
+    }
     Object.keys(props).forEach(function (k2) { props[k2].visible = false; });
   }
 
@@ -338,6 +352,30 @@ window.VRWorld = (function () {
     });
   }
 
+  function updateMirror(d) {
+    var u = props.mirror.userData, m = d.mirror;
+    var show = !!(d.tracking && m && m.healthy_found);
+    hand.visible = show; hand2.visible = show;
+    ["targets", "knobs", "balls", "goals"].forEach(function (k) { u[k].forEach(function (o) { o.visible = false; }); });
+    if (!show) return;
+    // d.landmarks = tangan sisi sehat (server). Avatar = bayangan cermin terhadap garis tengah m.mid.
+    updateHand(d.landmarks, false);
+    var mid = m.mid == null ? 0.5 : m.mid;
+    updateHand(d.landmarks.map(function (q) { return [2 * mid - q[0], q[1], q[2]]; }), true);
+    var model2 = hand2.userData.model; if (model2 && opt.flipAvatar) model2.scale.x *= -1;
+    var sides = [P, P2], t = m.task, i, c;
+    if (t === "buka_tutup") {
+      for (i = 0; i < 2; i++) { c = sides[i][9]; u.balls[i].position.set(c.x, c.y, c.z + 0.02); u.balls[i].scale.setScalar(1 - 0.4 * (m.closure || 0)); u.balls[i].visible = true; }
+    } else if (t === "angkat" && m.goal_y != null) {
+      for (i = 0; i < 2; i++) { u.goals[i].position.set(sides[i][0].x, -(m.goal_y - 0.5) * opt.scale, 0); u.goals[i].visible = true; }
+    } else if (t === "titik" && m.target) {
+      var pulse = 1 + 0.12 * Math.sin(clockT * 5), tp = [m.target, m.target_m || m.target];
+      for (i = 0; i < 2; i++) { u.targets[i].position.set((tp[i][0] - 0.5) * opt.scale * asp, -(tp[i][1] - 0.5) * opt.scale, 0.01); u.targets[i].scale.setScalar(pulse); u.targets[i].visible = true; }
+    } else if (t === "kenop") {
+      for (i = 0; i < 2; i++) { c = sides[i][9]; u.knobs[i].position.set(c.x, c.y, c.z + 0.025); u.knobs[i].rotation.z = (i ? 1 : -1) * (m.knob_deg || 0) * Math.PI / 180; u.knobs[i].visible = true; }
+    }
+  }
+
   // ------------------------------------------------------------------ HUD 3D
   function buildHud() {
     hud.cv = document.createElement("canvas"); hud.cv.width = 640; hud.cv.height = 280; hud.ctx = hud.cv.getContext("2d");
@@ -441,7 +479,8 @@ window.VRWorld = (function () {
     asp = d.aspect || 1.78;
     var ev = d.eval || {};
     info = { status: ev.status || "idle", title: ev.title, sub: ev.sub, reps: s.reps || 0, target: s.target_rep, elapsed: s.elapsed || 0, state: s.state,
-      message: d.tracking ? "" : "Tangan belum terdeteksi" };
+      message: d.tracking ? "" : (ev.title || "Tangan belum terdeteksi") };
+    if (act === "mirror") { updateMirror(d); return; }
     if (d.tracking) {
       var detectedHands = d.hands && d.hands.length ? d.hands : [d];
       hand.visible = detectedHands.length > 0;

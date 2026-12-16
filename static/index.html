@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GerakPulih - Laptop</title>
+<title>Kinetra - Laptop</title>
 <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
 <header class="top">
   <div class="brand">
     <div class="logo"><span class="ms">back_hand</span></div>
-    <div><h1>GerakPulih</h1><small>Train. Practice. Recover from Home.</small></div>
+    <div><h1>Kinetra</h1><small>Train. Practice. Recover from Home.</small></div>
   </div>
   <div class="spacer"></div>
   <div class="pillrow">
@@ -67,7 +67,7 @@
 
       <div class="bigline"><span class="muted">Waktu</span><span class="mono" id="timeTxt">00:00 / 15:00</span></div>
       <div class="prog"><i id="timeBar"></i></div>
-      <div class="bigline"><span class="muted">Repetisi buka-tutup</span><span class="n"><span id="reps">0</span><span class="muted" style="font-size:18px"> / <span id="repT">15</span></span></span></div>
+      <div class="bigline"><span class="muted" id="repLabel">Repetisi buka-tutup</span><span class="n"><span id="reps">0</span><span class="muted" style="font-size:18px"> / <span id="repT">15</span></span></span></div>
       <div class="prog" id="repProg"><i id="repBar"></i></div>
 
       <div class="ctrls">
@@ -80,6 +80,24 @@
         <button class="btn sm" id="bReps"><span class="ms" style="font-size:20px">restart_alt</span>Repetisi dari nol</button>
       </div>
       <p class="small muted" style="margin:10px 0 0">Duduk, sesi singkat. Hentikan bila pusing, mual, atau nyeri. Alat bantu latihan, bukan alat diagnosis.</p>
+    </section>
+
+    <section class="card" id="mirrorCard" style="display:none">
+      <div class="hd"><h3>Terapi cermin</h3><span class="pill mono" id="mirTask">-</span></div>
+      <div class="field" style="margin-top:0"><label for="mirSide">Sisi sehat (sumber gerak)</label>
+        <select id="mirSide"><option value="Right">Kanan</option><option value="Left">Kiri</option></select></div>
+      <div class="field"><label for="mirTempo">Tempo</label>
+        <select id="mirTempo"><option value="lambat">Lambat</option><option value="bebas">Bebas</option></select></div>
+      <div class="field"><label for="mirTaskSel">Tugas</label>
+        <select id="mirTaskSel"><option value="auto">Bergantian otomatis</option><option value="buka_tutup">Buka-tutup tangan</option><option value="angkat">Angkat-turunkan lengan</option><option value="titik">Sentuh titik target</option><option value="kenop">Putar kenop</option></select></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Poin</div><div><span class="v" id="mirPts">0</span></div></div>
+        <div class="tile"><div class="k">Bintang</div><div><span class="v" id="mirStars">0</span></div></div>
+        <div class="tile"><div class="k">Latensi onset sisi terdampak</div><div><span class="v" id="mirLat">-</span><span class="u">dtk</span></div></div>
+        <div class="tile"><div class="k">Simetri</div><div><span class="v" id="mirSym">-</span><span class="u">%</span></div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0" id="mirNote">-</p>
+      <p class="small muted" style="margin:6px 0 0">Sisi sehat dipilih sebelum sesi dimulai. Sisi terdampak tidak dipaksa bergerak; sistem hanya mencatat bila ia mulai ikut.</p>
     </section>
 
     <section class="card">
@@ -118,6 +136,6 @@
 
 <script src="/static/js/net.js"></script>
 <script src="/static/js/common.js"></script>
-<script src="/static/js/laptop.js?v=2"></script>
+<script src="/static/js/laptop.js?v=3"></script>
 </body>
 </html>
