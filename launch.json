@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "Kinetra - webcam", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/server.py", "console": "integratedTerminal"},
+    {"name": "Kinetra - demo (tanpa webcam)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/server.py", "args": ["--demo"], "console": "integratedTerminal"},
+    {"name": "Kinetra - webcam + HTTPS (giroskop)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/server.py", "args": ["--https"], "console": "integratedTerminal"}
+  ]
+}

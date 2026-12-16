@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinetra - Laporan sesi</title>
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo"><span class="ms">assessment</span></div><div><h1>Laporan latihan</h1><small>Untuk perawat dan fisioterapis</small></div></div>
+  <div class="spacer"></div>
+  <div class="pillrow no-print">
+    <a class="btn sm" href="/"><span class="ms" style="font-size:20px">arrow_back</span>Kembali ke latihan</a>
+    <a class="btn sm" href="/api/sessions.csv"><span class="ms" style="font-size:20px">download</span>Ekspor CSV</a>
+    <button class="btn sm primary" id="print"><span class="ms" style="font-size:20px">print</span>Cetak / simpan PDF</button>
+    <button class="btn sm iconbtn" id="theme" aria-label="Ganti tema"><span class="ms" style="font-size:20px">contrast</span></button>
+  </div>
+</header>
+
+<main style="max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;flex-direction:column;gap:16px">
+  <section class="card no-print">
+    <div class="row">
+      <div class="field" style="margin:0;min-width:200px"><label for="fPat">Pasien</label><select id="fPat"></select></div>
+      <div class="field" style="margin:0;min-width:200px"><label for="fAct">Aktivitas</label><select id="fAct"></select></div>
+    </div>
+  </section>
+
+  <section class="card" id="sumCard">
+    <div class="hd"><h2>Ringkasan</h2><span class="small muted" id="subtitle"></span></div>
+    <div class="tiles" id="sumTiles"></div>
+  </section>
+
+  <section class="card" id="recCard">
+    <h2>Rekomendasi sesi terakhir</h2>
+    <p class="small muted" id="recMeta" style="margin:0"></p>
+    <ul class="plain" id="recList"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Perkembangan per sesi</h2>
+    <div class="charts">
+      <div><h3 class="small">Fleksibilitas (%)</h3><canvas class="chart" id="c1"></canvas></div>
+      <div><h3 class="small">Kelancaran (%)</h3><canvas class="chart" id="c2"></canvas></div>
+      <div><h3 class="small">Akurasi garis (%)</h3><canvas class="chart" id="c3"></canvas></div>
+      <div><h3 class="small">Getaran titik (jitter, makin kecil makin baik)</h3><canvas class="chart" id="c4"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Riwayat sesi</h2>
+    <div class="scroll"><table class="t" id="tbl"><thead><tr>
+      <th>Waktu</th><th>Pasien</th><th>Aktivitas</th><th class="num">Durasi</th><th class="num">Rep</th><th class="num">Fleks.</th><th class="num">Lancar</th><th class="num">Akurasi</th><th class="num">ROM°</th><th>Status</th><th class="no-print">Data</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="small muted" id="empty" style="display:none">Belum ada sesi tersimpan. Selesaikan satu sesi latihan di halaman laptop.</p>
+  </section>
+
+  <p class="small muted">Alat bantu latihan dan pemantauan, bukan alat diagnosis. Data sesi adalah data kesehatan: simpan lokal dan bagikan hanya dengan persetujuan pengguna. Ambang penilaian masih angka awal yang perlu dikalibrasi bersama fisioterapis.</p>
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/report.js"></script>
+</body>
+</html>

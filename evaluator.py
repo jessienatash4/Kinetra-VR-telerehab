@@ -90,6 +90,7 @@ DEFAULT_CFG = {
                 "rom_deg": 85, "speed_cms": 14.0},
     "rom": {"source": "reese_bandy_2002", "target_fraction": 0.85, "conservative": True},
     "mirror": {},
+    "tracking": {},
     "calibration": {"palm_cm": 9.5, "hfov_deg": 70, "target_flexion_deg": None,
                     "jerk_bad": 0.08, "jitter_warn": 0.02, "jitter_bad": 0.04},
 }

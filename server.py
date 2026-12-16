@@ -1,5 +1,5 @@
 """
-server.py - server laptop GerakPulih (telerehabilitasi tangan pasca stroke)
+server.py - server laptop Kinetra (telerehabilitasi tangan pasca stroke)
 
 Satu server melayani:
   /          halaman laptop (kontrol sesi, video tracking, metrik, umpan balik)
@@ -135,7 +135,7 @@ hub = Hub()
 
 # ------------------------------------------------------------- thread pekerja
 def worker(loop, stop):
-    tracker = HandTracker(demo=CFG["demo"])
+    tracker = HandTracker(demo=CFG["demo"], cfg=APP_CFG)
     sm = SessionManager(APP_CFG, tracker)
     cap = None
     if not CFG["demo"]:
@@ -202,7 +202,7 @@ async def lifespan(app):
     STATE["ip"] = lan_ip()
     scheme = "https" if CFG["https"] else "http"
     print("\n" + "=" * 60)
-    print(" GerakPulih server jalan", "(mode demo)" if CFG["demo"] else "")
+    print(" Kinetra server jalan", "(mode demo)" if CFG["demo"] else "")
     print(f" Laptop  : {scheme}://localhost:{CFG['port']}/")
     print(f" HP      : {scheme}://{STATE['ip']}:{CFG['port']}/phone")
     print(f" Laporan : {scheme}://localhost:{CFG['port']}/report")
@@ -321,7 +321,7 @@ async def api_sessions(request):
 
 async def api_sessions_csv(request):
     return Response(reporting.sessions_csv(reporting.load_sessions()), media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="gerakpulih-sesi.csv"'})
+                    headers={"Content-Disposition": 'attachment; filename="kinetra-sesi.csv"'})
 
 
 async def api_session_samples(request):
@@ -378,7 +378,7 @@ def make_cert(ip):
         from cryptography.x509.oid import NameOID
 
         k = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "GerakPulih lokal")])
+        name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "Kinetra lokal")])
         san = [x509.DNSName("localhost"), x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]
         try:
             san.append(x509.IPAddress(ipaddress.ip_address(ip)))
@@ -395,7 +395,7 @@ def make_cert(ip):
         crt.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
     except ImportError:
         subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(key),
-                        "-out", str(crt), "-days", "825", "-subj", "/CN=GerakPulih",
+                        "-out", str(crt), "-days", "825", "-subj", "/CN=Kinetra",
                         "-addext", f"subjectAltName=DNS:localhost,IP:127.0.0.1,IP:{ip}"], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     stamp.write_text(ip)
@@ -404,7 +404,7 @@ def make_cert(ip):
 
 def main():
     global APP_CFG
-    ap = argparse.ArgumentParser(description="Server GerakPulih")
+    ap = argparse.ArgumentParser(description="Server Kinetra")
     ap.add_argument("--cam", type=int, default=0, help="nomor webcam (default 0)")
     ap.add_argument("--demo", action="store_true", help="tangan palsu, tanpa webcam")
     ap.add_argument("--port", type=int, default=8000)
