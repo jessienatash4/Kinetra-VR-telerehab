@@ -95,6 +95,36 @@
       <p class="small muted" style="margin:10px 0 0">Tahap dipilih sebelum sesi dimulai. Tahap bebas tidak memiliki nilai akurasi. Warna kuas dipilih di HP.</p>
     </section>
 
+    <section class="card" id="balokCard" style="display:none">
+      <div class="hd"><h3>Memindahkan balok</h3><span class="pill mono" id="blkRound">-</span></div>
+      <div class="field" style="margin-top:0"><label for="blkSize">Ukuran balok</label>
+        <select id="blkSize"><option value="besar">Besar</option><option value="sedang">Sedang</option><option value="kecil">Kecil</option></select></div>
+      <div class="field"><label for="blkDiv">Tinggi sekat</label>
+        <select id="blkDiv"><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option></select></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Balok pindah</div><div><span class="v" id="blkMoved">0</span></div></div>
+        <div class="tile"><div class="k">Balok per menit</div><div><span class="v" id="blkRate">-</span></div></div>
+        <div class="tile"><div class="k">Dilepas dari ketinggian</div><div><span class="v" id="blkDrop">0</span></div></div>
+        <div class="tile"><div class="k">Waktu aktif</div><div><span class="v" id="blkTime">0</span><span class="u">dtk</span></div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Ukuran dan sekat dipilih sebelum sesi dimulai. Penghitungan oleh mesin VR dari kontak virtual, bukan dari kamera. Belum setara Box and Block Test sebelum ada studi validitas.</p>
+    </section>
+
+    <section class="card" id="koinCard" style="display:none">
+      <div class="hd"><h3>Koin ke celengan</h3><span class="pill mono" id="koiProg">-</span></div>
+      <div class="field" style="margin-top:0"><label for="koiSize">Ukuran koin</label>
+        <select id="koiSize"><option value="besar">Besar</option><option value="sedang">Sedang</option><option value="kecil">Kecil</option></select></div>
+      <div class="field"><label for="koiSlot">Lebar slot</label>
+        <select id="koiSlot"><option value="lebar">Lebar</option><option value="sedang">Sedang</option><option value="sempit">Sempit</option></select></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Koin masuk</div><div><span class="v" id="koiSaved">0</span></div></div>
+        <div class="tile"><div class="k">Koin per menit</div><div><span class="v" id="koiRate">-</span></div></div>
+        <div class="tile"><div class="k">Akurasi penempatan</div><div><span class="v" id="koiAcc">-</span><span class="u">%</span></div></div>
+        <div class="tile"><div class="k">Koin jatuh</div><div><span class="v" id="koiDrop">0</span></div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Mulai dengan koin besar dan slot lebar. Pinch objek kecil paling sulit dilacak webcam karena jari saling menutup. Ukuran dan slot dipilih sebelum sesi dimulai.</p>
+    </section>
+
     <section class="card" id="mirrorCard" style="display:none">
       <div class="hd"><h3>Terapi cermin</h3><span class="pill mono" id="mirTask">-</span></div>
       <div class="field" style="margin-top:0"><label for="mirSide">Sisi sehat (sumber gerak)</label>

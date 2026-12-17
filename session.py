@@ -8,6 +8,8 @@ import time
 import reporting
 from mirror import MirrorEngine
 from paint import PaintEngine, guide_points
+from balok import BalokEngine
+from koin import KoinEngine
 from evaluator import ACTIVITIES, GENERIC, LiveEvaluator, SessionRecorder
 
 STATES = ("ready", "running", "paused", "finished")
@@ -20,6 +22,8 @@ class SessionManager:
         self.ev = LiveEvaluator(cfg)
         self.mirror = MirrorEngine(cfg)
         self.paint = PaintEngine(cfg)
+        self.balok = BalokEngine(cfg)
+        self.koin = KoinEngine(cfg)
         self.activity = "melukis"
         self.patient = ""
         self.tolerance = float(cfg["targets"]["flex_pct"])
@@ -62,8 +66,14 @@ class SessionManager:
             self.tracker.reset_reps()
             self.mirror.reset()
             self.paint.reset()
+            self.balok.reset()
+            self.koin.reset()
         elif name == "paint_cfg" and self.state != "running":
             self.paint.configure(stage=c.get("stage"))
+        elif name == "balok_cfg" and self.state != "running":
+            self.balok.configure(size=c.get("size"), divider=c.get("divider"))
+        elif name == "koin_cfg" and self.state != "running":
+            self.koin.configure(size=c.get("size"), slot=c.get("slot"))
         elif name == "mirror_cfg":
             live = self.state in ("running", "paused")
             self.mirror.configure(side=None if live else c.get("side"), tempo=c.get("tempo"), task=c.get("task"))
@@ -84,6 +94,8 @@ class SessionManager:
         self.tracker.reset_reps()
         self.mirror.reset()
         self.paint.reset()
+        self.balok.reset()
+        self.koin.reset()
         self.rec = SessionRecorder(self.activity)
         self.calib = None
         self.elapsed = 0.0
@@ -100,6 +112,10 @@ class SessionManager:
             summary["mirror"] = self.mirror.summary()
         if summary is not None and self.activity == "melukis":
             summary["melukis"] = self.paint.summary()
+        if summary is not None and self.activity == "balok":
+            summary["balok"] = self.balok.summary()
+        if summary is not None and self.activity == "koin":
+            summary["koin"] = self.koin.summary()
         self.state = "finished"
         if summary is None:
             self.events.append({"type": "event", "event": "session_end", "ok": False,
@@ -111,7 +127,13 @@ class SessionManager:
         self.events.append({"type": "event", "event": "session_end", "ok": True, "record": self.last_record})
 
     def _reps(self):
-        return self.mirror.reps if self.activity == "mirror" else self.tracker.reps
+        if self.activity == "mirror":
+            return self.mirror.reps
+        if self.activity == "balok":
+            return self.balok.moved       # skor dihitung mesin VR dari kontak virtual, bukan dari kamera
+        if self.activity == "koin":
+            return self.koin.saved
+        return self.tracker.reps
 
     # ------------------------------------------------------------- per frame
     def _make_calib(self, p):
@@ -159,6 +181,20 @@ class SessionManager:
             ev["accuracy"] = pnt["accuracy"]
             if ev.get("status") == "ideal":
                 ev["sub"] = pnt["instruksi"]
+        blk = koi = None
+        if self.activity in ("balok", "koin"):
+            cb = self.calib or {"origin": (0.5, 0.5), "hs": 0.12}
+            asp = p.get("aspect", 1.78)
+            eng = self.balok if self.activity == "balok" else self.koin
+            st = eng.update(p, cb, self.state == "running", t, asp)
+            if self.activity == "balok":
+                blk = st
+            else:
+                koi = st
+            if koi is not None:
+                ev["accuracy"] = koi["accuracy"]
+            if ev.get("status") == "ideal":
+                ev["sub"] = ACTIVITIES[self.activity]["instruksi"]
         if self.state == "running" and ev.get("status") not in (None, "idle"):
             hand = p.get("hand", "Right")
             self.rec.add(t, ev, hand, p["metrics"]["jitter"], self._reps())
@@ -182,6 +218,8 @@ class SessionManager:
         msg = dict(p)
         msg["mirror"] = mir
         msg["paint"] = pnt
+        msg["balok"] = blk
+        msg["koin"] = koi
         msg["type"] = "frame"
         msg["eval"] = ev
         msg["guide"] = guide
@@ -214,6 +252,7 @@ class SessionManager:
             "duration": round(a["durasi_menit"] * 60 * scale, 1),
             "reps": self._reps(), "target_rep": a["target_rep"], "tolerance": self.tolerance,
             "mirror_cfg": self.mirror.cfg_dict(), "paint_cfg": self.paint.cfg_dict(),
+            "balok_cfg": self.balok.cfg_dict(), "koin_cfg": self.koin.cfg_dict(),
             "recording": self.raw.label if self.raw else None,
             "demo": bool(getattr(self.tracker, "demo", False)),
             "demo_mode": getattr(self.tracker, "demo_mode", None),

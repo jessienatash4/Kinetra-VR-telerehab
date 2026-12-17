@@ -27,11 +27,18 @@ ACTIVITIES = {
         "keamanan": "Terapis menyaring neglect atau gangguan visuospasial sebelum mulai. Hentikan bila pusing, mual, atau bingung. Sisi sehat tidak dilatih sampai lelah. Sisi terdampak tidak dipaksa bergerak.",
         "ikon": "flip",
     },
+    "koin": {
+        "nama": "Memasukkan Koin ke Celengan", "durasi_menit": 10, "target_rep": 20,
+        "fokus": "Tingkat Enabling. Jangkauan, cubitan (pinch), dan melepas dengan akurat ke slot sempit. Target tabungan memberi tujuan dan motivasi.",
+        "instruksi": "Raih satu koin, cubit dengan ibu jari dan telunjuk, angkat, arahkan ke slot celengan, lalu lepas sampai masuk.",
+        "keamanan": "Sesi singkat; cubitan halus mudah melelahkan. Hentikan bila nyeri atau kram jari. Hanya koin virtual. Mulai dengan koin besar: koin kecil sulit dilacak webcam.",
+        "ikon": "savings",
+    },
     "balok": {
         "nama": "Memindahkan Balok", "durasi_menit": 12, "target_rep": 15,
-        "fokus": "Genggam, angkut, dan lepas objek kecil. Melatih ketepatan angkat-letak untuk aktivitas makan dan berpakaian.",
-        "instruksi": "Angkat balok dengan genggaman jari yang stabil, lalu letakkan dengan perlahan.",
-        "keamanan": "Tanpa risiko benda jatuh atau melukai. Duduk tegak dengan lengan bertumpu.",
+        "fokus": "Tingkat Purposeful. Genggam, angkut melewati sekat, dan lepas balok; skor berupa balok per menit.",
+        "instruksi": "Cubit satu balok, angkat melewati sekat, lalu lepas di sisi seberang. Ulangi sampai waktu habis.",
+        "keamanan": "Sesi singkat; pantau kelelahan. Jangan memaksa genggam saat nyeri atau bengkak pada tangan. Duduk tegak dengan lengan bertumpu.",
         "ikon": "view_in_ar",
     },
 }
@@ -44,9 +51,14 @@ FEEDBACK = {
         "jerky": ("Gerakan Patah-patah", "Perlambat gerakan kuas, ikuti garis dengan halus"),
     },
     "balok": {
-        "ideal": ("Gerakan Tepat & Benar", "Angkat dan letakkan balok dengan genggaman stabil"),
+        "ideal": ("Gerakan Tepat & Benar", "Cubit balok, angkat melewati sekat, lalu lepas"),
         "stiff": ("Kurang Fleksibel", "Buka jari lebih lebar sebelum meraih balok"),
         "jerky": ("Gerakan Patah-patah", "Gerakkan tangan lebih halus saat mengangkat balok"),
+    },
+    "koin": {
+        "ideal": ("Gerakan Tepat & Benar", "Cubit koin, arahkan ke slot celengan, lalu lepas"),
+        "stiff": ("Kurang Fleksibel", "Buka jari lebih lebar sebelum meraih koin"),
+        "jerky": ("Gerakan Patah-patah", "Gerakkan tangan lebih halus saat membawa koin"),
     },
     "mirror": {
         "ideal": ("Gerakan Tepat & Benar", "Gerakkan sisi sehat perlahan, lihat avatar di cermin"),

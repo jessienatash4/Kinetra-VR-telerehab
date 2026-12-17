@@ -41,13 +41,13 @@ The mirror therapy activity follows the usual clinical idea: the patient watches
 
 [#activities](#activities)
 
-Kinetra has four activities, chosen to cover the levels of occupational therapy (adjunct, enabling, purposeful, occupational) with movements a webcam can track and that need no force. The current build focuses on **painting** and **mirror therapy**.
+Kinetra has four activities, chosen to cover the levels of occupational therapy (adjunct, enabling, purposeful, occupational) with movements a webcam can track and that need no force. All four are implemented.
 
 | Activity | Therapy level | What the patient does | What it trains | Status |
 | --- | --- | --- | --- | --- |
 | Mirror Therapy (`Mirror Therapy (Cermin Virtual)`) | Adjunct | Moves the healthy hand or arm while a virtual avatar shows the affected side moving as a mirror image. Tasks alternate between opening and closing the hand, raising and lowering the arm, touching a target, and turning a knob. The patient tries to follow with the affected side without being forced. | Bilateral movement; observation of the affected side's response (onset latency, symmetry) | Available |
-| Putting Coins in a Piggy Bank | Enabling | Picks up a coin with a pinch, carries it to the slot on the piggy bank and releases it. | Pinch control and release accuracy | In development |
-| Moving Blocks (`Memindahkan Balok`) | Purposeful | Picks up a block with a stable grip and places it. | Grasp, carry and release of small objects | Available (basic version: pick up and place; the partition and the 60-second count are not implemented yet) |
+| Putting Coins in a Piggy Bank (`Memasukkan Koin ke Celengan`) | Enabling | Picks up a coin with a pinch, carries it to the slot on the piggy bank and releases it until it drops in. A tray of six coins refills when empty. The therapist sets coin size (large, medium, small) and slot width (wide, medium, narrow) before the session. | Reach, pinch control and release accuracy | Available |
+| Moving Blocks (`Memindahkan Balok`) | Purposeful | Pinches one of five blocks, lifts it over a partition and releases it on the other side. The partition blocks a block that is pushed through at low height, so it has to be lifted. When all five have crossed, a round is done and the blocks reset. The therapist sets block size and partition height before the session. | Grasp, carry, release and speed (blocks per minute) | Available |
 | Painting (`Melukis`) | Occupational | Holds a virtual brush and paints on a canvas in three stages: guided line, shapes (circle and square), then free painting. | Path control, smooth movement, hand-eye coordination | Available (stages 1 to 3) |
 
 **Painting stages.** Pick the stage on the laptop before starting. In the guided stages the brush path is compared with the blue guide line: Kinetra reports a path accuracy score and the root mean square error (RMSE) in millimetres. In the free stage there is no guide and no accuracy score; Kinetra reports active painting time and the share of the canvas painted. Brush colour is chosen on the phone.
@@ -67,7 +67,7 @@ Kinetra has four activities, chosen to cover the levels of occupational therapy 
    - Quality flags warn when the hand is cut off at the image edge or is too far from the camera.
 3. **Joint angles.** Finger and thumb angles are computed from MediaPipe's metric 3D world landmarks, which are less distorted by camera perspective than image coordinates. MCP, PIP and DIP flexion for the fingers, and MCP and IP flexion for the thumb, are reported per joint.
 4. **Normative ROM.** `rom_norms.py` stores the adult ROM table from Reese & Bandy (2002), AAOS (1965) and AMA (1993). The exercise target for finger flexion is the normative PIP limit multiplied by `target_fraction`. Per-joint peak angles are compared with the normative limit and saved with each session. Only hand joints can be measured by a webcam; the shoulder, elbow, wrist and lower-limb rows are kept as reference only.
-5. **Scoring.** `evaluator.py` turns the signals into flexibility, smoothness (jitter and jerk), speed and range-of-motion scores, and a live status. `paint.py` handles the painting stages, guide lines, path accuracy (score and RMSE), active time and canvas coverage. `mirror.py` handles mirror-therapy repetitions, points, stars, onset latency and symmetry.
+5. **Scoring.** `evaluator.py` turns the signals into flexibility, smoothness (jitter and jerk), speed and range-of-motion scores, and a live status. `paint.py` handles the painting stages, guide lines, path accuracy (score and RMSE), active time and canvas coverage. `mirror.py` handles mirror-therapy repetitions, points, stars, onset latency and symmetry. `balok.py` and `koin.py` run the block and coin worlds on the server (positions, partition and piggy-bank contact, counts, blocks or coins per minute, placement accuracy, dropped objects); the phone only draws what the server sends. Counting is done from virtual contact, not from the camera, so it is not affected by fingers covering each other. Only the pinch and the pinch point are read from the hand. `grasp.py` holds the shared pinch and coordinate helpers. The blocks score is not equivalent to the Box and Block Test until a validity study is done.
 6. **Reporting.** `reporting.py` saves each session to `data/`, generates recommendations, and feeds the report page.
 
 ## Installation
@@ -141,6 +141,8 @@ All settings live in `config.json`.
 | `calibration` | Palm size, camera field of view, jitter and jerk limits, and an optional manual `target_flexion_deg` that overrides the table |
 | `tracking` | MediaPipe model complexity, detection and tracking confidence, `use_world`, `enhance`, `grace_s` |
 | `mirror` | Healthy side, tempo, repetitions per task, mirror line, handedness swap |
+| `balok` | Optional defaults: `size` (`besar`, `sedang`, `kecil`) and `divider` (`rendah`, `sedang`, `tinggi`) |
+| `koin` | Optional defaults: `size` (`besar`, `sedang`, `kecil`), `slot` (`lebar`, `sedang`, `sempit`) and `target` (coins) |
 
 If the hand is often missed (for example a clawed or spastic hand), try lowering `tracking.det_conf` and `tracking.track_conf`.
 
@@ -169,6 +171,9 @@ Kinetra-VR-telerehab/
 ├── evaluator.py       # Scoring, live feedback, activity definitions
 ├── paint.py           # Painting engine (stages, guide, accuracy, coverage)
 ├── mirror.py          # Mirror therapy engine
+├── balok.py           # Moving blocks engine (partition, lift, count, rate)
+├── koin.py            # Coins into piggy bank engine (slot, accuracy, rate)
+├── grasp.py           # Shared pinch detection and coordinate helpers
 ├── rom_norms.py       # Normative ROM table and joint-angle helpers
 ├── reporting.py       # Saving sessions, recommendations, CSV
 ├── config.json        # All adjustable settings
