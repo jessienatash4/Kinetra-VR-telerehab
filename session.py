@@ -7,7 +7,8 @@ import time
 
 import reporting
 from mirror import MirrorEngine
-from evaluator import ACTIVITIES, GENERIC, LiveEvaluator, SessionRecorder, guide_points
+from paint import PaintEngine, guide_points
+from evaluator import ACTIVITIES, GENERIC, LiveEvaluator, SessionRecorder
 
 STATES = ("ready", "running", "paused", "finished")
 
@@ -18,6 +19,7 @@ class SessionManager:
         self.tracker = tracker
         self.ev = LiveEvaluator(cfg)
         self.mirror = MirrorEngine(cfg)
+        self.paint = PaintEngine(cfg)
         self.activity = "melukis"
         self.patient = ""
         self.tolerance = float(cfg["targets"]["flex_pct"])
@@ -59,6 +61,9 @@ class SessionManager:
         elif name == "reset_reps":
             self.tracker.reset_reps()
             self.mirror.reset()
+            self.paint.reset()
+        elif name == "paint_cfg" and self.state != "running":
+            self.paint.configure(stage=c.get("stage"))
         elif name == "mirror_cfg":
             live = self.state in ("running", "paused")
             self.mirror.configure(side=None if live else c.get("side"), tempo=c.get("tempo"), task=c.get("task"))
@@ -78,6 +83,7 @@ class SessionManager:
         self.ev.reset()
         self.tracker.reset_reps()
         self.mirror.reset()
+        self.paint.reset()
         self.rec = SessionRecorder(self.activity)
         self.calib = None
         self.elapsed = 0.0
@@ -92,6 +98,8 @@ class SessionManager:
         summary = self.rec.summary(self.elapsed, self._reps()) if self.rec else None
         if summary is not None and self.activity == "mirror":
             summary["mirror"] = self.mirror.summary()
+        if summary is not None and self.activity == "melukis":
+            summary["melukis"] = self.paint.summary()
         self.state = "finished"
         if summary is None:
             self.events.append({"type": "event", "event": "session_end", "ok": False,
@@ -145,6 +153,12 @@ class SessionManager:
         ev = self.ev.update(p, self.activity, self.tolerance, calib, t)
         if mir is not None:
             self._mirror_feedback(ev, mir)
+        pnt = None
+        if self.activity == "melukis":
+            pnt = self.paint.update(p, self.calib, self.state == "running", t)
+            ev["accuracy"] = pnt["accuracy"]
+            if ev.get("status") == "ideal":
+                ev["sub"] = pnt["instruksi"]
         if self.state == "running" and ev.get("status") not in (None, "idle"):
             hand = p.get("hand", "Right")
             self.rec.add(t, ev, hand, p["metrics"]["jitter"], self._reps())
@@ -163,10 +177,11 @@ class SessionManager:
 
         guide = None
         if live and self.calib is not None and self.activity == "melukis":
-            guide = guide_points(self.activity, self.calib, p.get("aspect", 1.78))
+            guide = guide_points(self.paint.stage, self.calib, p.get("aspect", 1.78))
 
         msg = dict(p)
         msg["mirror"] = mir
+        msg["paint"] = pnt
         msg["type"] = "frame"
         msg["eval"] = ev
         msg["guide"] = guide
@@ -198,7 +213,7 @@ class SessionManager:
             "patient": self.patient, "elapsed": round(self.elapsed, 1),
             "duration": round(a["durasi_menit"] * 60 * scale, 1),
             "reps": self._reps(), "target_rep": a["target_rep"], "tolerance": self.tolerance,
-            "mirror_cfg": self.mirror.cfg_dict(),
+            "mirror_cfg": self.mirror.cfg_dict(), "paint_cfg": self.paint.cfg_dict(),
             "recording": self.raw.label if self.raw else None,
             "demo": bool(getattr(self.tracker, "demo", False)),
             "demo_mode": getattr(self.tracker, "demo_mode", None),

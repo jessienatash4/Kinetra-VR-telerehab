@@ -59,6 +59,13 @@ def recommend(rec, history, cfg):
     if rec.get("accuracy_pct") is not None and rec["accuracy_pct"] < 60:
         items.append("Ketepatan mengikuti garis target masih rendah. Perlambat gerakan dan ikuti garis dengan halus.")
         good = False
+    pa = rec.get("melukis")
+    if pa:
+        if pa["tahap"] == "bebas":
+            items.append(f"Tahap lukis bebas: waktu aktif {pa['waktu_aktif_s']} dtk, kanvas terlukis {pa['luas_pct']}%. Tidak ada nilai akurasi di tahap ini.")
+        elif pa.get("rmse_mm") is not None:
+            items.append(f"Simpangan lintasan dari garis (RMSE) {pa['rmse_mm']} mm pada tahap {pa['tahap_nama'].lower()}. "
+                         "Bila akurasi sudah stabil, fisioterapis dapat menaikkan ke tahap berikutnya.")
     mi = rec.get("mirror")
     if mi:
         reps_tot = sum(mi["repetisi_per_tugas"].values())
@@ -130,13 +137,14 @@ def save_session(summary, rows, meta, cfg):
         "akurasi_pct": summary["accuracy_pct"],
         "rom_sendi": summary.get("joint_rom", {}),
         "mirror": summary.get("mirror"),
+        "melukis": summary.get("melukis"),
         "toleransi_pct": meta.get("tolerance"),
         "selesai_otomatis": bool(meta.get("auto")),
     }
     probe = {"jitter": rec["jitter"], "flex_pct": rec["fleksibilitas_pct"], "smooth_pct": rec["kelancaran_pct"],
              "speed_cms": rec["kecepatan_cms"], "accuracy_pct": rec["akurasi_pct"],
              "pasien": rec["pasien"], "aktivitas": rec["aktivitas"],
-             "rom_sendi": rec["rom_sendi"], "mirror": rec["mirror"]}
+             "rom_sendi": rec["rom_sendi"], "mirror": rec["mirror"], "melukis": rec["melukis"]}
     rec["baik"], rec["rekomendasi"] = recommend(probe, history, cfg)
     t0 = rows[0][0] if rows else 0.0
     with _lock:

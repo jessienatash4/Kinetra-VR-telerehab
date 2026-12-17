@@ -14,39 +14,25 @@ import rom_norms
 
 ACTIVITIES = {
     "melukis": {
-        "nama": "Melukis Pemandangan", "durasi_menit": 15, "target_rep": 15,
-        "fokus": "Melatih koordinasi halus jari telunjuk & ibu jari saat menggenggam kuas virtual.",
-        "instruksi": "Arahkan kuas perlahan mengikuti garis lengkung langit.",
-        "keamanan": "Pasien berlatih koordinasi kuas virtual tanpa risiko tumpah atau cedera pergelangan.",
+        "nama": "Melukis", "durasi_menit": 15, "target_rep": 15,
+        "fokus": "Genggam kuas, kontrol lintasan, dan koordinasi mata-tangan. Tiga tahap: garis berpandu, bentuk (lingkaran dan kotak), lalu lukis bebas.",
+        "instruksi": "Pegang kuas virtual dan ikuti garis biru perlahan. Di tahap bebas, lukis sesuai idemu.",
+        "keamanan": "Tanpa risiko tumpah. Duduk tegak dengan lengan bertumpu. Hentikan bila pusing, mual, atau nyeri.",
         "ikon": "brush",
     },
-    "memasak": {
-        "nama": "Memasak Aman", "durasi_menit": 15, "target_rep": 15,
-        "fokus": "Latihan posisi menggenggam & memotong aman di VR sebelum memakai pisau dapur asli.",
-        "instruksi": "Posisikan jari menumpu stabil di talenan sebelum gerakan memotong.",
-        "keamanan": "Pelajari fleksibilitas genggaman di VR terlebih dahulu sebelum menggunakan pisau dapur asli.",
-        "ikon": "skillet",
-    },
-    "gitar": {
-        "nama": "Bermain Gitar", "durasi_menit": 10, "target_rep": 15,
-        "fokus": "Melatih rentang regangan kelima jari serta kelancaran gerak pergelangan tangan.",
-        "instruksi": "Rentangkan jari telunjuk hingga kelingking menekan senar virtual.",
-        "keamanan": "Melatih rentang regangan jari tanpa ketegangan berlebih pada senar gitar fisik.",
-        "ikon": "music_note",
-    },
-    "balok": {
-        "nama": "Susun Balok Harian", "durasi_menit": 12, "target_rep": 15,
-        "fokus": "Melatih ketepatan angkat dan letak objek kecil untuk aktivitas makan & berpakaian.",
-        "instruksi": "Angkat balok dengan genggaman jari yang stabil, lalu letakkan dengan perlahan.",
-        "keamanan": "Melatih ketepatan angkat dan letak objek kecil tanpa risiko benda jatuh atau melukai.",
-        "ikon": "view_in_ar",
-    },
     "mirror": {
-        "nama": "Terapi Cermin Virtual", "durasi_menit": 10, "target_rep": 20,
+        "nama": "Mirror Therapy (Cermin Virtual)", "durasi_menit": 10, "target_rep": 20,
         "fokus": "Pelengkap (adjunct). Sisi sehat bergerak, avatar sisi terdampak menirukan sebagai bayangan cermin. Pasien berusaha ikut menggerakkan sisi terdampak tanpa dipaksa.",
         "instruksi": "Gerakkan tangan sisi sehat perlahan. Tugas bergantian: buka-tutup, angkat-turunkan lengan, sentuh titik, putar kenop.",
         "keamanan": "Terapis menyaring neglect atau gangguan visuospasial sebelum mulai. Hentikan bila pusing, mual, atau bingung. Sisi sehat tidak dilatih sampai lelah. Sisi terdampak tidak dipaksa bergerak.",
         "ikon": "flip",
+    },
+    "balok": {
+        "nama": "Memindahkan Balok", "durasi_menit": 12, "target_rep": 15,
+        "fokus": "Genggam, angkut, dan lepas objek kecil. Melatih ketepatan angkat-letak untuk aktivitas makan dan berpakaian.",
+        "instruksi": "Angkat balok dengan genggaman jari yang stabil, lalu letakkan dengan perlahan.",
+        "keamanan": "Tanpa risiko benda jatuh atau melukai. Duduk tegak dengan lengan bertumpu.",
+        "ikon": "view_in_ar",
     },
 }
 
@@ -56,16 +42,6 @@ FEEDBACK = {
         "ideal": ("Gerakan Tepat & Benar", "Arahkan kuas perlahan mengikuti garis biru"),
         "stiff": ("Rentangkan Jari Lebih Lebar", "PC mendeteksi gerakan sedikit kaku"),
         "jerky": ("Gerakan Patah-patah", "Perlambat gerakan kuas, ikuti garis dengan halus"),
-    },
-    "memasak": {
-        "ideal": ("Gerakan Tepat & Benar", "Posisi genggaman stabil di atas talenan virtual"),
-        "stiff": ("Kurang Fleksibel", "Buka telapak tangan lebih lebar sebelum menggenggam"),
-        "jerky": ("Gerakan Patah-patah", "Perlambat gerakan memotong, jaga genggaman tetap stabil"),
-    },
-    "gitar": {
-        "ideal": ("Gerakan Tepat & Benar", "Jarak regangan antar jari sesuai target"),
-        "stiff": ("Rentang Gerak Kurang", "Rentangkan jari telunjuk hingga kelingking lebih lebar"),
-        "jerky": ("Gerakan Patah-patah", "Perlambat perpindahan jari di senar virtual"),
     },
     "balok": {
         "ideal": ("Gerakan Tepat & Benar", "Angkat dan letakkan balok dengan genggaman stabil"),
@@ -102,33 +78,6 @@ def feedback_text(activity, status):
     return FEEDBACK.get(activity, FEEDBACK["melukis"])[status]
 
 
-def guide_points(activity, calib, aspect, n=17):
-    """Garis target (koordinat ternormalisasi 0-1). Hanya untuk melukis."""
-    if activity != "melukis":
-        return None
-    ox, oy = calib["origin"]
-    h = calib["hs"]
-    a = np.array([ox - 1.8 * h, oy + 0.9 * h * aspect])
-    c = np.array([ox, oy - 1.4 * h * aspect])
-    b = np.array([ox + 1.8 * h, oy - 0.1 * h * aspect])
-    pts = []
-    for t in np.linspace(0, 1, n):
-        p = (1 - t) ** 2 * a + 2 * (1 - t) * t * c + t ** 2 * b
-        pts.append([round(float(p[0]), 4), round(float(p[1]), 4)])
-    return pts
-
-
-def _dist_to_polyline(pt, poly):
-    best = 1e9
-    for i in range(len(poly) - 1):
-        a, b = poly[i], poly[i + 1]
-        ab = b - a
-        denom = float(np.dot(ab, ab)) or 1e-9
-        t = max(0.0, min(1.0, float(np.dot(pt - a, ab)) / denom))
-        best = min(best, float(np.linalg.norm(pt - (a + t * ab))))
-    return best
-
-
 class LiveEvaluator:
     def __init__(self, cfg=None):
         self.cfg = cfg or DEFAULT_CFG
@@ -142,14 +91,12 @@ class LiveEvaluator:
             self.rom_src, rc["target_fraction"], self.rom_cons)
         self.prev = None
         self.speed = 0.0
-        self.acc = None
 
     def reset(self):
         self.flex_hist.clear()
         self.joint_hist.clear()
         self.prev = None
         self.speed = 0.0
-        self.acc = None
 
     def update(self, p, activity, tolerance, calib, t):
         cal, tg = self.cfg["calibration"], self.cfg["targets"]
@@ -181,16 +128,7 @@ class LiveEvaluator:
         coords = [round((wx - w / 2) * cm_px * 10, 1), round((h / 2 - wy) * cm_px * 10, 1),
                   round(f_px * cal["palm_cm"] * 10 / hs, 1)]
 
-        accuracy = None
-        gp = guide_points(activity, calib, p["aspect"])
-        if gp:
-            poly = np.array([[x * w, y * h] for x, y in gp])
-            tip = np.array([m["index_tip"][0] * w, m["index_tip"][1] * h])
-            d = _dist_to_polyline(tip, poly)
-            a = max(0.0, 1.0 - d / (1.2 * hs))
-            if self.speed > 2.0:
-                self.acc = a if self.acc is None else 0.9 * self.acc + 0.1 * a
-            accuracy = None if self.acc is None else round(self.acc * 100, 1)
+        accuracy = None  # diisi session.py dari paint.py (melukis)
 
         jit = m["jitter"]
         if jit >= cal["jitter_bad"]:
