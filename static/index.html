@@ -82,6 +82,19 @@
       <p class="small muted" style="margin:10px 0 0">Duduk, sesi singkat. Hentikan bila pusing, mual, atau nyeri. Alat bantu latihan, bukan alat diagnosis.</p>
     </section>
 
+    <section class="card" id="paintCard" style="display:none">
+      <div class="hd"><h3>Melukis</h3><span class="pill mono" id="pntStage">-</span></div>
+      <div class="field" style="margin-top:0"><label for="pntSel">Tahap</label>
+        <select id="pntSel"><option value="garis">1. Garis berpandu</option><option value="lingkaran">2. Bentuk: lingkaran</option><option value="kotak">2. Bentuk: kotak</option><option value="bebas">3. Lukis bebas</option></select></div>
+      <div class="tiles">
+        <div class="tile"><div class="k">Akurasi lintasan</div><div><span class="v" id="pntAcc">-</span><span class="u">%</span></div></div>
+        <div class="tile"><div class="k">Simpangan (RMSE)</div><div><span class="v" id="pntRmse">-</span><span class="u">mm</span></div></div>
+        <div class="tile"><div class="k">Waktu aktif</div><div><span class="v" id="pntTime">0</span><span class="u">dtk</span></div></div>
+        <div class="tile"><div class="k">Kanvas terlukis</div><div><span class="v" id="pntArea">0</span><span class="u">%</span></div></div>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Tahap dipilih sebelum sesi dimulai. Tahap bebas tidak memiliki nilai akurasi. Warna kuas dipilih di HP.</p>
+    </section>
+
     <section class="card" id="mirrorCard" style="display:none">
       <div class="hd"><h3>Terapi cermin</h3><span class="pill mono" id="mirTask">-</span></div>
       <div class="field" style="margin-top:0"><label for="mirSide">Sisi sehat (sumber gerak)</label>
@@ -136,6 +149,6 @@
 
 <script src="/static/js/net.js"></script>
 <script src="/static/js/common.js"></script>
-<script src="/static/js/laptop.js?v=3"></script>
+<script src="/static/js/laptop.js?v=4"></script>
 </body>
 </html>

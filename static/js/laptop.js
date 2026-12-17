@@ -53,6 +53,12 @@
       b.disabled = live;
     });
     var isMir = s.activity === "mirror";
+    var isPnt = s.activity === "melukis";
+    $("paintCard").style.display = isPnt ? "block" : "none";
+    if (isPnt && s.paint_cfg) {
+      if (document.activeElement !== $("pntSel")) $("pntSel").value = s.paint_cfg.stage;
+      $("pntSel").disabled = s.state === "running";
+    }
     $("mirrorCard").style.display = isMir ? "block" : "none";
     $("repLabel").textContent = isMir ? "Repetisi (semua tugas)" : "Repetisi buka-tutup";
     if (isMir && s.mirror_cfg) {
@@ -88,6 +94,13 @@
     $("fbIcon").textContent = GP.STATUS_ICON[st] || "back_hand";
     $("fbTitle").textContent = ev.title || "";
     $("fbSub").textContent = ev.sub || "";
+    var pn = d.paint;
+    if (pn) {
+      $("pntStage").textContent = pn.stage_nama;
+      $("pntAcc").textContent = pn.accuracy == null ? "-" : Math.round(pn.accuracy);
+      $("pntRmse").textContent = pn.rmse_mm == null ? "-" : pn.rmse_mm;
+      $("pntTime").textContent = Math.round(pn.active_s); $("pntArea").textContent = Math.round(pn.area_pct);
+    }
     var mi = d.mirror;
     if (mi) {
       $("mirTask").textContent = mi.task_nama + " " + mi.task_reps + "/" + mi.reps_per_task;
@@ -146,6 +159,8 @@
         h = '<h2 id="dlgTitle">Sesi selesai: ' + r.nama_aktivitas + '</h2><p class="muted">' + (r.pasien || "-") + " · " + GP.fmtTime(r.durasi_detik) + ' · <span class="badge ' + (r.baik ? "ok" : "warn") + '">' + (r.baik ? "hasil baik" : "perlu penyesuaian") + "</span></p>" +
           '<div class="tiles">' + tile("Repetisi", r.repetisi + " / " + r.target_repetisi) + tile("Fleksibilitas", r.fleksibilitas_pct, "%") + tile("Kelancaran", r.kelancaran_pct, "%") +
           tile("Kecepatan", r.kecepatan_cms, "cm/dtk") + tile("Rentang gerak", r.rom_deg, "°") + tile("Akurasi", r.akurasi_pct, "%") + "</div>" +
+          (r.melukis ? '<div class="tiles" style="margin-top:8px">' + tile("Tahap", r.melukis.tahap_nama) + tile("Simpangan (RMSE)", r.melukis.rmse_mm, "mm") +
+            tile("Waktu aktif", r.melukis.waktu_aktif_s, "dtk") + tile("Kanvas terlukis", r.melukis.luas_pct, "%") + "</div>" : "") +
           (r.mirror ? '<div class="tiles" style="margin-top:8px">' + tile("Poin", r.mirror.poin) + tile("Bintang", r.mirror.bintang) +
             tile("Sisi terdampak ikut", r.mirror.ikut_bergerak + " / " + r.mirror.kesempatan_ikut) +
             tile("Latensi onset", r.mirror.latensi_onset_median_s, "dtk") + tile("Simetri", r.mirror.simetri_pct, "%") + "</div>" : "") +
@@ -167,6 +182,7 @@
   $("bPause").addEventListener("click", function () { cmd({ cmd: last && last.session.state === "paused" ? "resume" : "pause" }); });
   $("bStop").addEventListener("click", function () { cmd({ cmd: "stop" }); });
   $("bCal").addEventListener("click", function () { cmd({ cmd: "recalibrate" }); });
+  $("pntSel").addEventListener("change", function () { cmd({ cmd: "paint_cfg", stage: $("pntSel").value }); });
   function mirCfg() { cmd({ cmd: "mirror_cfg", side: $("mirSide").value, tempo: $("mirTempo").value, task: $("mirTaskSel").value }); }
   ["mirSide", "mirTempo", "mirTaskSel"].forEach(function (id) { $(id).addEventListener("change", mirCfg); });
   $("bReps").addEventListener("click", function () { cmd({ cmd: "reset_reps" }); });

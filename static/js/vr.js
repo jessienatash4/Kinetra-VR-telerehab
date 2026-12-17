@@ -4,7 +4,6 @@
 window.VRWorld = (function () {
   "use strict";
   var TIPS = { 4: 1, 8: 1, 12: 1, 16: 1, 20: 1 };
-  var TIP_COLOR = [0xf0b34a, 0x3cc8c0, 0x7cc4ff, 0xc89bff, 0xff8fa3];
   var opt = { scale: 0.5, eye: 0.02, lens: false, k1: 0.22, k2: 0.06, flipAvatar: false }; // flipAvatar: true bila avatar cermin tampak seperti tangan sisi yang sama
   var BASE = new THREE.Vector3(0, 0, 0.52);
 
@@ -159,13 +158,15 @@ window.VRWorld = (function () {
   // ------------------------------------------------------------ aktivitas
   function mat(c, o) { o = o || {}; return new THREE.MeshStandardMaterial({ color: c, roughness: o.r == null ? 0.7 : o.r, metalness: o.m || 0, emissive: o.e || 0x000000 }); }
 
-  function landscapeTexture() {
-    var c = document.createElement("canvas"); c.width = 512; c.height = 384; var g = c.getContext("2d");
+  function drawLandscape(g) {
     var sky = g.createLinearGradient(0, 0, 0, 384); sky.addColorStop(0, "#cfe8ff"); sky.addColorStop(1, "#fff4dc"); g.fillStyle = sky; g.fillRect(0, 0, 512, 384);
     g.fillStyle = "#ffe29a"; g.beginPath(); g.arc(400, 90, 34, 0, 6.3); g.fill();
     g.fillStyle = "#b9d7b0"; g.beginPath(); g.moveTo(0, 300); g.quadraticCurveTo(130, 210, 260, 290); g.quadraticCurveTo(380, 230, 512, 300); g.lineTo(512, 384); g.lineTo(0, 384); g.fill();
     g.fillStyle = "#8fbf8a"; g.beginPath(); g.moveTo(0, 340); g.quadraticCurveTo(200, 290, 512, 345); g.lineTo(512, 384); g.lineTo(0, 384); g.fill();
-    var t = new THREE.CanvasTexture(c); return t;
+  }
+  function landscapeTexture() {
+    var c = document.createElement("canvas"); c.width = 512; c.height = 384; drawLandscape(c.getContext("2d"));
+    return new THREE.CanvasTexture(c);
   }
 
   function buildProps() {
@@ -187,32 +188,6 @@ window.VRWorld = (function () {
     var handle = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.0055, 0.16, 10), mat(0x8a5a2b)); handle.position.y = -0.09; brush.add(handle);
     var tip = new THREE.Mesh(new THREE.ConeGeometry(0.0075, 0.03, 10), mat(0xef5b62)); tip.position.y = 0.012; brush.add(tip);
     p.userData.brush = brush; p.userData.brushTip = tip; p.add(brush);
-
-    // --- memasak
-    var c = new THREE.Group(); props.memasak = c; scene.add(c);
-    var board = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.02, 0.24), mat(0xc79a62)); board.position.set(0, -0.2, 0); c.add(board);
-    c.userData.slices = [];
-    for (var i = 0; i < 15; i++) {
-      var r = 0.03 - i * 0.0012, s = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, 0.02, 20), mat(0xea7a1a, { r: 0.5 }));
-      s.rotation.z = Math.PI / 2; s.userData.home = new THREE.Vector3(-0.27 + i * 0.0385, -0.19 + r, 0); s.position.copy(s.userData.home); c.add(s); c.userData.slices.push(s);
-    }
-    var knife = new THREE.Group();
-    var blade = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.026, 0.004), mat(0xcfd6dd, { m: 0.8, r: 0.25 })); blade.position.x = 0.055; knife.add(blade);
-    var kh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.014, 0.012), mat(0x2b2f36)); kh.position.x = -0.025; knife.add(kh);
-    c.userData.knife = knife; c.add(knife);
-
-    // --- gitar
-    var g = new THREE.Group(); props.gitar = g; scene.add(g);
-    var neck = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.72, 0.02), mat(0x4a2c17)); neck.position.set(0, 0.02, -0.03); g.add(neck);
-    var fb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.72, 0.006), mat(0x2a190d, { r: 0.5 })); fb.position.set(0, 0.02, -0.018); g.add(fb);
-    for (var f = 0; f < 9; f++) { var fr = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.004, 0.006), mat(0xcfd6dd, { m: 0.8, r: 0.3 })); fr.position.set(0, -0.3 + f * 0.08, -0.013); g.add(fr); }
-    g.userData.strings = [];
-    for (var s2 = 0; s2 < 6; s2++) {
-      var x = -0.16 + s2 * 0.064, st = new THREE.Mesh(new THREE.CylinderGeometry(0.0013 + (5 - s2) * 0.0002, 0.0013 + (5 - s2) * 0.0002, 0.72, 6), mat(0xe8dca8, { m: 0.6, r: 0.3 }));
-      st.position.set(x, 0.02, -0.01); g.add(st); g.userData.strings.push(x);
-    }
-    g.userData.glow = [];
-    for (var t2 = 0; t2 < 5; t2++) { var gl = new THREE.Mesh(new THREE.SphereGeometry(0.012, 14, 14), new THREE.MeshBasicMaterial({ color: TIP_COLOR[t2], transparent: true, opacity: 0.85 })); gl.visible = false; g.add(gl); g.userData.glow.push(gl); }
 
     // --- balok
     var b = new THREE.Group(); props.balok = b; scene.add(b);
@@ -244,9 +219,13 @@ window.VRWorld = (function () {
     act = a;
     Object.keys(props).forEach(function (k) { props[k].visible = k === a; });
   }
+  function clearPaint() {
+    var u = props.melukis.userData;
+    u.n = 0; u.trail.geometry.setDrawRange(0, 0); u.lastPaint = null;
+    drawLandscape(u.paintCtx); u.paintTexture.needsUpdate = true;
+  }
   function resetActivity() {
-    var p = props.melukis; p.userData.n = 0; p.userData.trail.geometry.setDrawRange(0, 0);
-    props.memasak.userData.slices.forEach(function (s) { s.position.copy(s.userData.home); s.rotation.set(0, 0, Math.PI / 2); });
+    clearPaint();
     props.balok.userData.blocks.forEach(function (bl) { bl.position.copy(bl.userData.home); bl.userData.vy = 0; });
     props.balok.userData.held = null; props.balok.userData.pinched = false;
   }
@@ -255,14 +234,23 @@ window.VRWorld = (function () {
   function updateMelukis(d) {
     var p = props.melukis, u = p.userData;
     u.brushTip.material.color.copy(paintColor);
-    u.plane.scale.set(opt.scale * 0.46, opt.scale * 0.58, 1);
-    var key = d.guide ? d.guide[0].join(",") + "|" + d.guide[8].join(",") + "|" + asp.toFixed(2) + "|" + opt.scale : "";
+    var rg = d.paint && d.paint.region;
+    if (rg) {   // kanvas mengikuti wilayah lukis dari server (sama dengan garis panduan)
+      u.plane.scale.set(rg[2] * opt.scale * asp, rg[3] * opt.scale, 1);
+      u.plane.position.set((rg[0] - 0.5) * opt.scale * asp, -(rg[1] - 0.5) * opt.scale, -0.012);
+    } else {
+      u.plane.scale.set(opt.scale * 0.46, opt.scale * 0.58, 1);
+      u.plane.position.set(0, 0.075, -0.012);
+    }
+    if (d.paint && d.paint.stage !== u.stage) { u.stage = d.paint.stage; clearPaint(); }
+    var gl = d.guide ? d.guide.length : 0;
+    var key = d.guide ? (u.stage || "") + "|" + gl + "|" + d.guide[0].join(",") + "|" + d.guide[gl >> 2].join(",") + "|" + asp.toFixed(2) + "|" + opt.scale : "";
     if (key !== u.guideKey) {
       u.guideKey = key;
       if (u.guide) { p.remove(u.guide); u.guide.geometry.dispose(); u.guide = null; }
       if (d.guide) {
         var pts = d.guide.map(function (q) { return new THREE.Vector3((q[0] - 0.5) * opt.scale * asp, -(q[1] - 0.5) * opt.scale, 0.001); });
-        u.guide = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 0.0032, 6), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
+        u.guide = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), gl * 4, 0.0032, 6), new THREE.MeshBasicMaterial({ color: 0x0284c7 }));
         p.add(u.guide);
       }
     }
@@ -280,7 +268,7 @@ window.VRWorld = (function () {
         pos.setXYZ(n, x, y, 0.003); col.setXYZ(n, c.r, c.g, c.b); u.n = n + 1;
         pos.needsUpdate = true; col.needsUpdate = true; u.trail.geometry.setDrawRange(0, u.n);
         var canvas = u.paintCanvas, ctx = u.paintCtx;
-        var px = (x / u.plane.scale.x + 0.5) * canvas.width;
+        var px = ((x - u.plane.position.x) / u.plane.scale.x + 0.5) * canvas.width;
         var py = (0.5 - (y - u.plane.position.y) / u.plane.scale.y) * canvas.height;
         ctx.strokeStyle = "#" + paintColor.getHexString();
         ctx.fillStyle = ctx.strokeStyle;
@@ -295,35 +283,6 @@ window.VRWorld = (function () {
         u.paintTexture.needsUpdate = true;
       }
     } else { u.lastPaint = null; }
-  }
-
-  function updateMemasak(d) {
-    var c = props.memasak.userData, reps = d.session ? d.session.reps : 0;
-    c.slices.forEach(function (s, i) {
-      var cut = i < reps, target = s.userData.home.clone(); if (cut) { target.z += 0.07; target.y += 0.0; target.x += (i % 2 ? 0.01 : -0.01); }
-      s.position.lerp(target, 0.2); s.rotation.y += ((cut ? 0.5 : 0) - s.rotation.y) * 0.2;
-    });
-    var k = c.knife; k.visible = !!d.tracking;
-    if (d.tracking) {
-      var closed = d.metrics.state === "closed" || d.gesture === "kepalan";
-      k.position.set(P[8].x + 0.02, P[8].y + (closed ? 0.0 : 0.05), P[8].z);
-      k.rotation.set(0, 0, closed ? -1.15 : -0.7);
-    }
-  }
-
-  function updateGitar(d) {
-    var g = props.gitar.userData;
-    g.glow.forEach(function (gl) { gl.visible = false; });
-    if (!d.tracking) return;
-    var tips = [4, 8, 12, 16, 20], ext = (d.metrics.angles || []);
-    for (var i = 0; i < 5; i++) {
-      var tp = P[tips[i]];
-      if (Math.abs(tp.x) > 0.21 || tp.y < -0.33 || tp.y > 0.37) continue;
-      if (ext[i] != null && ext[i] < 100) continue; // jari terlalu menekuk: tidak menekan senar
-      var best = g.strings[0], bd = 9; g.strings.forEach(function (x) { var dd = Math.abs(x - tp.x); if (dd < bd) { bd = dd; best = x; } });
-      var fret = Math.round((tp.y + 0.26) / 0.08), fy = -0.26 + fret * 0.08;
-      g.glow[i].position.set(best, fy, 0.0); g.glow[i].visible = true;
-    }
   }
 
   function updateBalok(d, dt) {
@@ -487,11 +446,11 @@ window.VRWorld = (function () {
       hand2.visible = detectedHands.length > 1;
       if (detectedHands[0]) updateHand(detectedHands[0].landmarks, false);
       if (detectedHands[1]) updateHand(detectedHands[1].landmarks, true);
-      if (act === "melukis") updateMelukis(d); else if (act === "memasak") updateMemasak(d); else if (act === "gitar") updateGitar(d);
+      if (act === "melukis") updateMelukis(d);
     } else {
       hand.visible = false;
       hand2.visible = false;
-      if (act === "melukis") updateMelukis(d); else if (act === "memasak") updateMemasak(d); else if (act === "gitar") updateGitar(d);
+      if (act === "melukis") updateMelukis(d);
     }
   }
 
