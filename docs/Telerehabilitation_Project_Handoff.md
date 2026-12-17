@@ -2,7 +2,7 @@
 
 **Tagline:** Train. Practice. Recover from Home.
 **Terakhir diperbarui:** 7 Desember 2026
-**Tujuan dokumen:** dipakai untuk melanjutkan proyek di chat baru tanpa kehilangan konteks. Bagian 1 = spesifikasi alat/sistem. Bagian 2 = urutan progres dengan penanda **[selesai]**.
+**Tujuan dokumen:** dipakai untuk melanjutkan proyek di chat baru tanpa kehilangan konteks. Bagian 1 = spesifikasi alat/sistem.
 
 **Legenda status (Bagian 2):**
 - `[selesai]` = sudah lengkap dan terverifikasi
@@ -20,14 +20,14 @@
 
 Sistem telerehabilitasi untuk **pasien pasca stroke** yang melakukan latihan di rumah ("PR" setelah rehab di klinik). Pasien berlatih gerakan tangan dengan bantuan computer vision dan lingkungan VR. Sistem menilai kualitas gerakan (getar, patah-patah, rentang gerak), menyesuaikan latihan, dan menghasilkan laporan untuk tenaga medis (perawat/fisioterapis).
 
-**Inti ide:** sebelum pasien memakai benda asli (misalnya pisau saat memasak), ia berlatih dulu di dunia virtual untuk melatih fleksibilitas dan ketepatan posisi gerakan, dengan umpan balik "tepat dan benar".
+**Inti ide:** sebelum pasien memakai benda asli, ia berlatih dulu di dunia virtual untuk melatih fleksibilitas dan ketepatan posisi gerakan, dengan umpan balik "tepat dan benar".
 
 ## 1.2 Skenario penggunaan
 
 1. Setelah sesi rehab di klinik, pasien mendapat latihan rumah.
 2. Di rumah, pasien duduk di depan laptop (webcam) dan memakai HP yang dipasang di holder VR (tipe cardboard) sebagai layar.
 3. Webcam laptop membaca tangan pasien secara langsung (tanpa sarung tangan).
-4. Titik-titik tangan dikirim ke HP, lalu ditampilkan sebagai tangan virtual 3D dalam aktivitas (melukis, memasak, gitar, menyusun balok, dll).
+4. Titik-titik tangan dikirim ke HP, lalu ditampilkan sebagai tangan virtual 3D dalam aktivitas (mirror therapy, memasukkan koin ke celengan, memindahkan balok, melukis).
 5. Sistem menilai gerakan dan menyesuaikan tingkat kesulitan.
 6. Ringkasan progres dikirim ke perawat/fisioterapis.
 
@@ -52,7 +52,7 @@ Catatan: sketsa awal (poster/infografis) masih menampilkan Smart Glove dengan ti
                          v
               [Browser di HP: Three.js, mode stereo VR]
                          |
-        tangan virtual 3D + aktivitas (lukis/masak/gitar/blok)
+        tangan virtual 3D + aktivitas (mirror/celengan/balok/lukis)
                          |
               [Evaluasi + adaptasi tingkat kesulitan]
                          |
@@ -81,7 +81,7 @@ Isi kolom "Punyaku" agar chat berikutnya tahu batasan perangkat.
 | Server data | FastAPI atau Flask + WebSocket (disarankan FastAPI + `websockets`) | Rencana |
 | Tampilan VR | HTML + Three.js, stereo effect / WebXR, DeviceOrientation (giroskop HP) | Rencana |
 | Model tangan 3D | Tangan skeleton (bola + garis) dulu, lalu model rigged format `.glb` | Rencana |
-| Aset aktivitas | Model 3D gratis berlisensi CC (kuas, kanvas, gitar, pisau, bahan masak, balok) | Rencana |
+| Aset aktivitas | Model 3D gratis berlisensi CC (kuas, kanvas, celengan, koin, balok) | Rencana |
 | Penyimpanan sesi | CSV dulu; database ringan (SQLite) bila perlu | Sebagian (CSV) |
 | Dashboard perawat | Halaman web + grafik, ekspor CSV/PDF | Rencana |
 | Opsional (gestur) | Repo `hand-gesture-recognition-using-mediapipe` (Apache 2.0), TensorFlow Lite | Dimiliki, belum dipakai |
@@ -141,13 +141,12 @@ Jempol (2,3,4), Telunjuk (5,6,7), Tengah (9,10,11), Manis (13,14,15), Kelingking
 
 ## 1.8 Aktivitas VR
 
-| Aktivitas | Melatih | Prioritas | Catatan |
+| Aktivitas | Tingkat TO | Melatih | Catatan |
 |---|---|---|---|
-| Melukis | Kontrol gerak dan presisi (genggam kuas, lintasan garis) | 1 (pertama) | Kanvas datar, skor ketepatan lintasan dan kehalusan |
-| Menyusun balok | Genggam-lepas, koordinasi tangan-mata | 2 | Fisika sederhana, mudah dideteksi |
-| Memasak | Gerakan fungsional sehari-hari (memotong, memegang) | 3 | Pisau virtual dulu sebelum benda asli; butuh deteksi kontak |
-| Gitar | Koordinasi dan fleksibilitas jari | 4 | Butuh pemetaan posisi jari ke senar/fret |
-| Aktivitas lain (menulis, dll) | Variasi | 5 | Setelah pola kerja terbukti |
+| Mirror therapy (cermin virtual) | Adjunct | Gerak sisi sehat sebagai sinyal; avatar sisi terdampak menirukan | Tanpa gaya; hanya sisi sehat dilacak andal; syarat: satu sisi masih berfungsi baik |
+| Memasukkan koin ke celengan | Enabling | Pinch dan akurasi melepas ke slot sempit | Dalam pengembangan |
+| Memindahkan balok | Purposeful | Genggam, angkut, lepas objek | Versi dasar ada; sekat dan hitungan per menit belum |
+| Melukis | Occupational | Kontrol lintasan, kehalusan, koordinasi mata-tangan | Tiga tahap: garis berpandu, bentuk (lingkaran, kotak), lukis bebas |
 
 ## 1.9 Evaluasi dan adaptasi latihan (aturan awal)
 
@@ -197,108 +196,3 @@ Jempol (2,3,4), Telunjuk (5,6,7), Tengah (9,10,11), Manis (13,14,15), Kelingking
 | Poster/infografis Telerehabilitation System (2 versi) | Sketsa konsep | Referensi (bagian glove dibatalkan) |
 
 ---
-
-# BAGIAN 2 — URUTAN PROGRES
-
-**Perkiraan posisi saat ini:** sekitar 25-30% menuju prototipe demo. Tracking sudah tertulis tetapi belum diverifikasi di laptop.
-
-## Tahap 0 — Konsep dan sketsa — **[selesai]**
-- [selesai] Sketsa sistem (poster/infografis) dan alur: webcam, tracking, VR, evaluasi, laporan
-- [selesai] Tentukan fungsi utama: latihan di rumah pasca stroke
-- [selesai] Putuskan tidak memakai sarung tangan (tracking tangan kosong)
-- [selesai] Daftar aktivitas target: melukis, memasak, gitar, menyusun balok
-
-## Tahap 1 — Validasi tracking lokal — **[sedang]**
-- [selesai] Tulis script tracking: 21 landmark, smoothing, jitter, jerk, sudut jari, ROM, repetisi, rekam CSV (`hand_tracker_barehand.py`)
-- [selesai] Tulis versi marker sarung tangan (`hand_tracker.py`), kini diarsipkan
-- [belum] Install dependensi dan jalankan script di laptop sendiri tanpa error
-- [belum] Isi tabel spesifikasi hardware (bagian 1.4)
-- [belum] Cek stabilitas visual: titik tidak melompat saat tangan diam
-- [belum] Rekam baseline tangan sehat (3-5 rekaman per gerakan)
-- [belum] Rekam simulasi gerakan patah-patah dan gerakan kaku sebagai pembanding
-- [belum] Kalibrasi ambang `CLOSE_TH`, `OPEN_TH`, serta batas jitter dan jerk dari data rekaman
-- [belum] Tetapkan 3 gerakan latihan dasar
-- [belum] Uji di berbagai kondisi cahaya dan jarak, catat batas kerja
-
-## Tahap 2 — Jembatan data laptop ke HP — **[sedang]**
-- [selesai] Putuskan arsitektur final: laptop memproses CV, HP hanya menampilkan (satu server melayani dua halaman)
-- [sedang] Server WebSocket FastAPI mengirim JSON per frame (`telerehab/server.py` + `tracker.py` tertulis; lolos tes mode demo di sandbox: sekitar 27 pesan/dtk; belum diuji dengan webcam di laptop sendiri)
-- [sedang] Halaman HP menampilkan tangan 3D real-time (`static/phone.html`; belum diuji di HP sungguhan)
-- [sedang] Halaman laptop: video tracking, jitter, jerk, sudut jari, repetisi (`static/laptop.html`; belum diuji di browser laptop sendiri)
-- [belum] Uji koneksi laptop-HP di jaringan yang sama (mulai dengan `python server.py --demo`)
-- [belum] Ukur latensi; target di bawah 100 ms
-- [sedang] Tangani putus-sambung dan tangan hilang dari frame (auto-reconnect dan pesan status sudah ada; belum diuji lapangan)
-
-## Tahap 3 — Tangan virtual 3D dan mode VR — **[belum]**
-- [sedang] Setup Three.js: skeleton tangan (bola + tulang silinder) dari 21 landmark (sudah ada di `phone.html`, belum diuji; kalibrasi pemetaan ruang masih kasar)
-- [belum] Kalibrasi pemetaan koordinat webcam ke ruang 3D (skala, posisi, sumbu)
-- [sedang] Mode stereo dua mata untuk holder VR HP (tombol Mode VR split sudah ada; tanpa koreksi distorsi lensa)
-- [belum] Orientasi kepala dari giroskop HP
-- [belum] Ganti skeleton dengan model tangan rigged `.glb`
-- [belum] Demo inti: tangan asli bergerak, tangan virtual di HP ikut bergerak
-
-## Tahap 4 — Aktivitas pertama: melukis — **[belum]**
-- [belum] Siapkan aset 3D: kanvas, kuas, palet (lisensi CC)
-- [belum] Deteksi genggam (pinch/grip) untuk memegang kuas
-- [belum] Gambar goresan dari posisi ujung kuas di kanvas
-- [belum] Skor: ketepatan lintasan, kehalusan, waktu
-- [belum] Umpan balik visual "gerakan tepat dan benar"
-
-## Tahap 5 — Standar gerakan dan konten tutorial — **[belum]**
-- [belum] Tentukan sumber standar (rekaman sendiri atau fisioterapis)
-- [belum] Rekam dan simpan template koordinat gerakan yang benar
-- [belum] Buat perbandingan gerakan pasien vs template (jarak/similaritas)
-- [belum] Kumpulkan referensi literatur untuk ROM dan target klinis
-- [belum] Embed video tutorial pendukung dan cek lisensinya
-- [belum] Validasi standar bersama tenaga medis
-
-## Tahap 6 — Evaluasi, adaptasi, laporan — **[belum]**
-- [belum] Aturan adaptasi sederhana (bagian 1.9)
-- [belum] Penyimpanan sesi (CSV/SQLite)
-- [belum] Dashboard perawat: grafik progres per sesi
-- [belum] Ekspor laporan (CSV/PDF) dan tombol kirim ke perawat
-- [belum] Rekomendasi otomatis di laporan
-
-## Tahap 7 — Aktivitas tambahan dan uji pengguna — **[belum]**
-- [belum] Aktivitas menyusun balok
-- [belum] Aktivitas memasak (pisau virtual sebelum benda asli)
-- [belum] Aktivitas gitar
-- [belum] Polesan antarmuka dan petunjuk penggunaan untuk pasien
-- [belum] Uji dengan relawan sehat
-- [belum] Uji dengan fisioterapis; perizinan etik bila melibatkan pasien
-- [belum] Opsional: latih pengenal gestur (repo hand-gesture-recognition) untuk mengenali gerakan latihan
-
----
-
-# LOG PEMBARUAN (snapshot terkunci)
-
-| Tanggal | Perubahan | Status setelahnya |
-|---|---|---|
-| 6 Des 2026 | Konsep final tanpa sarung tangan; `hand_tracker_barehand.py` ditulis; roadmap 8 tahap disusun; dokumen ini dibuat | Tahap 0 `[selesai]`, Tahap 1 `[sedang]`, Tahap 2-7 `[belum]` |
-| 6 Des 2026 (Tahap 2) | Dibuat paket `Telerehab_Stage2.zip`: server FastAPI + WebSocket + stream MJPEG, halaman laptop, halaman HP (Three.js lokal, mode VR split), mode `--demo`. Tes sandbox lolos (halaman, video, WebSocket sekitar 27 pesan/dtk, reset repetisi) | Tahap 2 `[sedang]`; beberapa butir Tahap 3 `[sedang]` |
-| 7 Des 2026 | Paket final: sesi latihan (mulai/jeda/selesai), evaluator terhubung, gestur berbasis aturan, 4 aktivitas VR (melukis, memasak, gitar, balok), stereo + koreksi lensa + giroskop (butuh HTTPS), laporan + ekspor CSV/cetak, rekam baseline + `analyze_baseline.py`, transport WebSocket dengan cadangan SSE. Tes sandbox lolos (mode demo, Chromium headless). Belum ada uji webcam/HP nyata | Tahap 2 dan 3: butir kode `[sedang]` (menunggu uji perangkat); Tahap 4-7 sebagian kode ada tetapi belum diverifikasi |
-| 6 Des 2026 (penutupan sesi) | Tidak ada hasil uji baru dari laptop, jadi tidak ada butir yang berubah status | Sama seperti baris di atas |
-
-**Snapshot saat sesi ditutup:**
-- Yang sudah ada: kode tracking (landmark, smoothing, jitter, jerk, sudut jari, ROM, repetisi, CSV), spesifikasi lengkap, roadmap.
-- Yang belum terbukti: script belum dikonfirmasi jalan di laptop, ambang belum dikalibrasi, tabel hardware (1.4) belum diisi.
-- Butir berikutnya persis: pasang dependensi (Python 3.9-3.12), jalankan `python server.py --demo`, buka `/phone` di HP, konfirmasi tangan 3D muncul; lalu jalankan dengan webcam. Kemudian rekam baseline dan kalibrasi ambang.
-
-Setiap kali selesai satu butir, tambahkan satu baris baru di tabel log ini lalu ubah `[belum]` menjadi `[selesai]` di Bagian 2.
-
----
-
-# LANGKAH PALING DEKAT (kerjakan ini dulu)
-
-1. Jalankan `hand_tracker_barehand.py` dan pastikan jalan tanpa error.
-2. Isi tabel hardware (bagian 1.4).
-3. Rekam baseline tangan sehat dan simulasi patah-patah.
-4. Beri tahu hasilnya, lalu lanjut ke Tahap 2 (server WebSocket + halaman Three.js di HP).
-
----
-
-# PROMPT UNTUK MELANJUTKAN DI CHAT BARU
-
-Salin teks berikut dan lampirkan file ini serta `hand_tracker_barehand.py`:
-
-> Aku melanjutkan proyek Telerehabilitation System untuk pasien pasca stroke (tracking tangan kosong dengan MediaPipe, HP sebagai layar VR, aktivitas lukis/masak/gitar, laporan ke perawat). Dokumen terlampir berisi spesifikasi dan progres. Status terakhir: Tahap 1 `[sedang]`. Tolong baca dokumen dulu, lalu bantu aku mengerjakan butir `[belum]` berikutnya sesuai urutan, dan jangan lompat tahap. Berikut hasil terbaru dariku: [tulis hasil uji/error di sini].
