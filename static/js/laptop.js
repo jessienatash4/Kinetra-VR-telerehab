@@ -54,18 +54,27 @@
     });
     var isMir = s.activity === "mirror";
     var isPnt = s.activity === "melukis";
+    var isBlk = s.activity === "balok", isKoi = s.activity === "koin";
+    $("balokCard").style.display = isBlk ? "block" : "none";
+    $("koinCard").style.display = isKoi ? "block" : "none";
+    if (isBlk && s.balok_cfg) {
+      [["blkSize", "size"], ["blkDiv", "divider"]].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = s.balok_cfg[p[1]]; $(p[0]).disabled = s.state === "running"; });
+    }
+    if (isKoi && s.koin_cfg) {
+      [["koiSize", "size"], ["koiSlot", "slot"]].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = s.koin_cfg[p[1]]; $(p[0]).disabled = s.state === "running"; });
+    }
     $("paintCard").style.display = isPnt ? "block" : "none";
     if (isPnt && s.paint_cfg) {
       if (document.activeElement !== $("pntSel")) $("pntSel").value = s.paint_cfg.stage;
       $("pntSel").disabled = s.state === "running";
     }
     $("mirrorCard").style.display = isMir ? "block" : "none";
-    $("repLabel").textContent = isMir ? "Repetisi (semua tugas)" : "Repetisi buka-tutup";
+    $("repLabel").textContent = isMir ? "Repetisi (semua tugas)" : isBlk ? "Balok pindah" : isKoi ? "Koin masuk celengan" : "Repetisi buka-tutup";
     if (isMir && s.mirror_cfg) {
       [["mirSide", "side"], ["mirTempo", "tempo"], ["mirTaskSel", "task"]].forEach(function (p) { if (document.activeElement !== $(p[0])) $(p[0]).value = s.mirror_cfg[p[1]]; });
       $("mirSide").disabled = live;
     }
-    if (curAct !== s.activity) { curAct = s.activity; renderActInfo(s.activity); $("kAcc").textContent = s.activity === "melukis" ? "Akurasi garis" : "Akurasi (khusus melukis)"; }
+    if (curAct !== s.activity) { curAct = s.activity; renderActInfo(s.activity); $("kAcc").textContent = s.activity === "melukis" ? "Akurasi garis" : s.activity === "koin" ? "Akurasi penempatan" : "Akurasi (melukis dan koin)"; }
     $("bStart").disabled = live;
     $("bPause").disabled = !live;
     $("bPause").innerHTML = s.state === "paused" ? '<span class="ms">play_arrow</span>Lanjutkan' : '<span class="ms">pause</span>Jeda';
@@ -100,6 +109,18 @@
       $("pntAcc").textContent = pn.accuracy == null ? "-" : Math.round(pn.accuracy);
       $("pntRmse").textContent = pn.rmse_mm == null ? "-" : pn.rmse_mm;
       $("pntTime").textContent = Math.round(pn.active_s); $("pntArea").textContent = Math.round(pn.area_pct);
+    }
+    var bk = d.balok;
+    if (bk) {
+      $("blkRound").textContent = "putaran " + (bk.rounds + 1);
+      $("blkMoved").textContent = bk.moved; $("blkRate").textContent = bk.per_min == null ? "-" : bk.per_min;
+      $("blkDrop").textContent = bk.dropped; $("blkTime").textContent = Math.round(bk.active_s);
+    }
+    var kn = d.koin;
+    if (kn) {
+      $("koiProg").textContent = kn.saved + " / " + kn.target;
+      $("koiSaved").textContent = kn.saved; $("koiRate").textContent = kn.per_min == null ? "-" : kn.per_min;
+      $("koiAcc").textContent = kn.accuracy == null ? "-" : Math.round(kn.accuracy); $("koiDrop").textContent = kn.dropped;
     }
     var mi = d.mirror;
     if (mi) {
@@ -161,6 +182,10 @@
           tile("Kecepatan", r.kecepatan_cms, "cm/dtk") + tile("Rentang gerak", r.rom_deg, "°") + tile("Akurasi", r.akurasi_pct, "%") + "</div>" +
           (r.melukis ? '<div class="tiles" style="margin-top:8px">' + tile("Tahap", r.melukis.tahap_nama) + tile("Simpangan (RMSE)", r.melukis.rmse_mm, "mm") +
             tile("Waktu aktif", r.melukis.waktu_aktif_s, "dtk") + tile("Kanvas terlukis", r.melukis.luas_pct, "%") + "</div>" : "") +
+          (r.balok ? '<div class="tiles" style="margin-top:8px">' + tile("Balok pindah", r.balok.balok_pindah) + tile("Balok per menit", r.balok.balok_per_menit) +
+            tile("Dilepas dari tinggi", r.balok.dilepas_dari_tinggi) + tile("Waktu angkut", r.balok.waktu_angkut_median_s, "dtk") + "</div>" : "") +
+          (r.koin ? '<div class="tiles" style="margin-top:8px">' + tile("Koin masuk", r.koin.koin_masuk + " / " + r.koin.target_koin) + tile("Koin per menit", r.koin.koin_per_menit) +
+            tile("Akurasi penempatan", r.koin.akurasi_penempatan_pct, "%") + tile("Koin jatuh", r.koin.koin_jatuh) + "</div>" : "") +
           (r.mirror ? '<div class="tiles" style="margin-top:8px">' + tile("Poin", r.mirror.poin) + tile("Bintang", r.mirror.bintang) +
             tile("Sisi terdampak ikut", r.mirror.ikut_bergerak + " / " + r.mirror.kesempatan_ikut) +
             tile("Latensi onset", r.mirror.latensi_onset_median_s, "dtk") + tile("Simetri", r.mirror.simetri_pct, "%") + "</div>" : "") +
@@ -183,8 +208,12 @@
   $("bStop").addEventListener("click", function () { cmd({ cmd: "stop" }); });
   $("bCal").addEventListener("click", function () { cmd({ cmd: "recalibrate" }); });
   $("pntSel").addEventListener("change", function () { cmd({ cmd: "paint_cfg", stage: $("pntSel").value }); });
+  function blkCfg() { cmd({ cmd: "balok_cfg", size: $("blkSize").value, divider: $("blkDiv").value }); }
+  function koiCfg() { cmd({ cmd: "koin_cfg", size: $("koiSize").value, slot: $("koiSlot").value }); }
   function mirCfg() { cmd({ cmd: "mirror_cfg", side: $("mirSide").value, tempo: $("mirTempo").value, task: $("mirTaskSel").value }); }
   ["mirSide", "mirTempo", "mirTaskSel"].forEach(function (id) { $(id).addEventListener("change", mirCfg); });
+  ["blkSize", "blkDiv"].forEach(function (id) { $(id).addEventListener("change", blkCfg); });
+  ["koiSize", "koiSlot"].forEach(function (id) { $(id).addEventListener("change", koiCfg); });
   $("bReps").addEventListener("click", function () { cmd({ cmd: "reset_reps" }); });
   $("tol").addEventListener("input", function () {
     $("tolV").textContent = this.value; var v = +this.value;

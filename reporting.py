@@ -48,7 +48,8 @@ def recommend(rec, history, cfg):
         items.append("Titik tangan banyak bergetar. Periksa cahaya dan jarak tangan ke kamera sebelum menilai hasil sesi ini.")
         good = False
     is_mirror = rec.get("aktivitas") == "mirror"
-    if not is_mirror and rec["flex_pct"] < tg["flex_pct"]:
+    no_flex = is_mirror or rec.get("aktivitas") in ("balok", "koin")   # skor aktivitas ini bukan fleksi jari
+    if not no_flex and rec["flex_pct"] < tg["flex_pct"]:
         items.append("Rentang gerak di bawah target. Ulangi latihan dengan target gerak lebih kecil, lalu naikkan bertahap.")
         good = False
     if rec["smooth_pct"] < tg["smooth_pct"]:
@@ -66,6 +67,26 @@ def recommend(rec, history, cfg):
         elif pa.get("rmse_mm") is not None:
             items.append(f"Simpangan lintasan dari garis (RMSE) {pa['rmse_mm']} mm pada tahap {pa['tahap_nama'].lower()}. "
                          "Bila akurasi sudah stabil, fisioterapis dapat menaikkan ke tahap berikutnya.")
+    bl = rec.get("balok")
+    if bl:
+        rate = bl["balok_per_menit"]
+        items.append(f"Memindahkan balok ({bl['ukuran'].lower()}, sekat {bl['sekat']}): {bl['balok_pindah']} balok pindah"
+                     + (f", {rate} balok per menit" if rate is not None else "")
+                     + f", {bl['dilepas_dari_tinggi']} dilepas dari ketinggian. Skor ini dihitung mesin VR dan belum setara Box and Block Test sebelum ada studi validitas.")
+        if bl["dilepas_dari_tinggi"] and bl["balok_pindah"] and bl["dilepas_dari_tinggi"] > bl["balok_pindah"] / 2:
+            items.append("Banyak balok dilepas dari ketinggian. Latih melepas lebih dekat ke dasar kotak, atau pakai balok lebih besar.")
+            good = False
+        items.append("Gradasi: balok besar ke kecil, sekat lebih tinggi, lalu tangan non-dominan. Skenario yang sama dapat dilatih di kit dengan genggam melawan tahanan.")
+    ko = rec.get("koin")
+    if ko:
+        acc = ko["akurasi_penempatan_pct"]
+        items.append(f"Memasukkan koin ({ko['ukuran'].lower()}, slot {ko['slot']}): {ko['koin_masuk']} dari target {ko['target_koin']} koin"
+                     + (f", akurasi penempatan {acc}% dari {ko['percobaan']} percobaan" if acc is not None else "")
+                     + ". Pinch objek kecil adalah bagian tersulit bagi webcam; pakai koin besar bila titik jari melompat.")
+        if acc is not None and acc < 50:
+            items.append("Akurasi penempatan rendah. Lebarkan slot atau perbesar koin dulu, lalu persempit bertahap.")
+            good = False
+        items.append("Skenario yang sama dapat dilanjutkan di kit dengan pinch melawan tahanan (mis. penjepit berpegas).")
     mi = rec.get("mirror")
     if mi:
         reps_tot = sum(mi["repetisi_per_tugas"].values())
@@ -83,7 +104,7 @@ def recommend(rec, history, cfg):
                          + ". Catat untuk fisioterapis; gerakan yang sama bisa dilatih aktif melawan tahanan di kit.")
         items.append("Terapi cermin adalah pelengkap. Nilai Fugl-Meyer UE dan ARAT sebelum dan sesudah program; tonus (MAS) dinilai terapis.")
     low = sorted(((v["pct"], k) for k, v in (rec.get("rom_sendi") or {}).items()
-                  if v.get("pct") is not None and v["pct"] < tg["flex_pct"] and not is_mirror))[:3]
+                  if v.get("pct") is not None and v["pct"] < tg["flex_pct"] and not no_flex))[:3]
     if low:
         names = ", ".join(f"{k.replace('.', ' ')} ({p:.0f}% dari batas normatif)" for p, k in low)
         items.append(f"Sendi dengan rentang paling jauh dari batas normatif: {names}. Fokuskan latihan pada sendi ini, "
@@ -138,13 +159,16 @@ def save_session(summary, rows, meta, cfg):
         "rom_sendi": summary.get("joint_rom", {}),
         "mirror": summary.get("mirror"),
         "melukis": summary.get("melukis"),
+        "balok": summary.get("balok"),
+        "koin": summary.get("koin"),
         "toleransi_pct": meta.get("tolerance"),
         "selesai_otomatis": bool(meta.get("auto")),
     }
     probe = {"jitter": rec["jitter"], "flex_pct": rec["fleksibilitas_pct"], "smooth_pct": rec["kelancaran_pct"],
              "speed_cms": rec["kecepatan_cms"], "accuracy_pct": rec["akurasi_pct"],
              "pasien": rec["pasien"], "aktivitas": rec["aktivitas"],
-             "rom_sendi": rec["rom_sendi"], "mirror": rec["mirror"], "melukis": rec["melukis"]}
+             "rom_sendi": rec["rom_sendi"], "mirror": rec["mirror"], "melukis": rec["melukis"],
+             "balok": rec["balok"], "koin": rec["koin"]}
     rec["baik"], rec["rekomendasi"] = recommend(probe, history, cfg)
     t0 = rows[0][0] if rows else 0.0
     with _lock:
