@@ -9,8 +9,8 @@ Stroke survivors often have to practise hand movements every day, but they rarel
 It works in four steps:
 
 1. **Track the hand.** MediaPipe Hands finds 21 points on each hand in the webcam image. Kinetra smooths them and measures finger joint angles.
-2. **Judge the movement.** The laptop scores flexibility, smoothness, speed, range of motion per joint and, for painting, line accuracy, and gives live feedback ("Too stiff", "Jerky", "Good").
-3. **Play.** The phone, in a cardboard holder or on its own, shows a virtual 3D hand doing one of five activities: painting, cooking, guitar, stacking blocks, or mirror therapy.
+2. **Judge the movement.** The laptop scores flexibility, smoothness, speed, range of motion per joint and, for painting, path accuracy, and gives live feedback ("Too stiff", "Jerky", "Good").
+3. **Play.** The phone, in a cardboard holder or on its own, shows a virtual 3D hand doing one of four activities: mirror therapy, putting coins in a piggy bank, moving blocks, or painting.
 4. **Report.** Each session is saved with automatic recommendations, charts, CSV export and a printable report for the nurse or physiotherapist.
 
 Kinetra is a training and monitoring aid. It is not a diagnostic device.
@@ -41,15 +41,18 @@ The mirror therapy activity follows the usual clinical idea: the patient watches
 
 [#activities](#activities)
 
-The current build includes five rehabilitation activities configured in `evaluator.py`.
+Kinetra has four activities, chosen to cover the levels of occupational therapy (adjunct, enabling, purposeful, occupational) with movements a webcam can track and that need no force. The current build focuses on **painting** and **mirror therapy**.
 
-| Activity | Exercise interaction | Rehabilitation focus | Duration | Target repetitions |
-| --- | --- | --- | ---: | ---: |
-| Painting a Landscape (`Melukis Pemandangan`) | Guide the virtual brush along a curved sky line. | Fine coordination of the index finger and thumb while holding a virtual brush. | 15 min | 15 |
-| Safe Cooking (`Memasak Aman`) | Stabilize the fingers on the virtual cutting board before making a cutting movement. | Grip positioning and safe cutting practice in a virtual environment. | 15 min | 15 |
-| Playing Guitar (`Bermain Gitar`) | Extend the fingers to press the virtual strings. | Finger extension and range of movement across the five fingers, with wrist movement. | 10 min | 15 |
-| Daily Block Stacking (`Susun Balok Harian`) | Lift a block with a stable grip and place it carefully. | Controlled lifting and placement of small objects, relevant to activities such as eating and dressing. | 12 min | 15 |
-| Virtual Mirror Therapy (`Terapi Cermin Virtual`) | Move the healthy hand while the avatar mirrors the movement on the affected side. Tasks alternate between opening and closing, raising and lowering the arm, touching a target, and turning a knob. | Bilateral movement practice and observation of the affected side's response to mirrored movement. | 10 min | 20 |
+| Activity | Therapy level | What the patient does | What it trains | Status |
+| --- | --- | --- | --- | --- |
+| Mirror Therapy (`Mirror Therapy (Cermin Virtual)`) | Adjunct | Moves the healthy hand or arm while a virtual avatar shows the affected side moving as a mirror image. Tasks alternate between opening and closing the hand, raising and lowering the arm, touching a target, and turning a knob. The patient tries to follow with the affected side without being forced. | Bilateral movement; observation of the affected side's response (onset latency, symmetry) | Available |
+| Putting Coins in a Piggy Bank | Enabling | Picks up a coin with a pinch, carries it to the slot on the piggy bank and releases it. | Pinch control and release accuracy | In development |
+| Moving Blocks (`Memindahkan Balok`) | Purposeful | Picks up a block with a stable grip and places it. | Grasp, carry and release of small objects | Available (basic version: pick up and place; the partition and the 60-second count are not implemented yet) |
+| Painting (`Melukis`) | Occupational | Holds a virtual brush and paints on a canvas in three stages: guided line, shapes (circle and square), then free painting. | Path control, smooth movement, hand-eye coordination | Available (stages 1 to 3) |
+
+**Painting stages.** Pick the stage on the laptop before starting. In the guided stages the brush path is compared with the blue guide line: Kinetra reports a path accuracy score and the root mean square error (RMSE) in millimetres. In the free stage there is no guide and no accuracy score; Kinetra reports active painting time and the share of the canvas painted. Brush colour is chosen on the phone.
+
+**Mirror therapy.** Pick the healthy side before starting. Points are given per repetition completed at the chosen tempo. Stars are given when the real affected side, if the webcam can see it, starts to move along with the avatar, with a bonus when the onset latency improves. Mirror therapy needs one side that works well; it is not suitable when both sides are affected.
 
 ## Method
 
@@ -64,7 +67,7 @@ The current build includes five rehabilitation activities configured in `evaluat
    - Quality flags warn when the hand is cut off at the image edge or is too far from the camera.
 3. **Joint angles.** Finger and thumb angles are computed from MediaPipe's metric 3D world landmarks, which are less distorted by camera perspective than image coordinates. MCP, PIP and DIP flexion for the fingers, and MCP and IP flexion for the thumb, are reported per joint.
 4. **Normative ROM.** `rom_norms.py` stores the adult ROM table from Reese & Bandy (2002), AAOS (1965) and AMA (1993). The exercise target for finger flexion is the normative PIP limit multiplied by `target_fraction`. Per-joint peak angles are compared with the normative limit and saved with each session. Only hand joints can be measured by a webcam; the shoulder, elbow, wrist and lower-limb rows are kept as reference only.
-5. **Scoring.** `evaluator.py` turns the signals into flexibility, smoothness (jitter and jerk), speed and range-of-motion scores, and a live status. `mirror.py` handles mirror-therapy repetitions, points, stars, onset latency and symmetry.
+5. **Scoring.** `evaluator.py` turns the signals into flexibility, smoothness (jitter and jerk), speed and range-of-motion scores, and a live status. `paint.py` handles the painting stages, guide lines, path accuracy (score and RMSE), active time and canvas coverage. `mirror.py` handles mirror-therapy repetitions, points, stars, onset latency and symmetry.
 6. **Reporting.** `reporting.py` saves each session to `data/`, generates recommendations, and feeds the report page.
 
 ## Installation
@@ -158,12 +161,13 @@ Copy the suggestions into `config.json` (jitter and jerk) and into `CLOSE_TH` an
 [#repository-structure](#repository-structure)
 
 ```
-Kinetra/
+Kinetra-VR-telerehab/
 ├── server.py          # Web server and API (WebSocket, SSE fallback)
 ├── session.py         # Session state machine
 ├── tracker.py         # MediaPipe tracking, smoothing, joint angles
 ├── gestures.py        # Rule-based gesture recognition
 ├── evaluator.py       # Scoring, live feedback, activity definitions
+├── paint.py           # Painting engine (stages, guide, accuracy, coverage)
 ├── mirror.py          # Mirror therapy engine
 ├── rom_norms.py       # Normative ROM table and joint-angle helpers
 ├── reporting.py       # Saving sessions, recommendations, CSV
