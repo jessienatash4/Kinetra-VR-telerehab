@@ -98,6 +98,14 @@ pip install -r requirements.txt
 
 On Windows you can double-click `jalankan.bat` instead. On macOS or Linux run `./jalankan.sh`. In VS Code, the Run and Debug menu already has three launch configurations.
 
+## Windows installer
+
+[#windows-installer](#windows-installer)
+
+For people who do not use Python: download `Kinetra-Setup.exe`, double-click, and use the **Kinetra** icon. No Python, no command line. The browser opens by itself; the phone address is printed in the black window and shown on the laptop page. Session data is stored in `%LOCALAPPDATA%\Kinetra\data`.
+
+To build it (all tools are free), run `installer\build_windows.bat` (needs Python 3.10 to 3.12 and [Inno Setup 6](https://jrsoftware.org/isdl.php)). The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC": choose **More info > Run anyway**. The first run also asks Windows Firewall to allow the app on private networks; allow it so the phone can connect.
+
 ## Run
 
 [#run](#run)

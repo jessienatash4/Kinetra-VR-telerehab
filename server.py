@@ -17,15 +17,22 @@ Jalankan:
 import argparse
 import asyncio
 import json
+import os
 import queue
 import socket
 import subprocess
 import sys
 import threading
 import time
+import webbrowser
 from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
+
+FROZEN = getattr(sys, "frozen", False)  # True saat dijalankan dari installer (PyInstaller)
+if FROZEN and not os.environ.get("KINETRA_DATA"):
+    # Program terpasang di Program Files (tidak bisa ditulisi): simpan data sesi di folder pengguna.
+    os.environ["KINETRA_DATA"] = str(Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Kinetra" / "data")
 
 import cv2
 import uvicorn
@@ -41,8 +48,8 @@ from evaluator import ACTIVITIES, DEFAULT_CFG
 from session import SessionManager
 from tracker import HandTracker
 
-BASE = Path(__file__).parent
-CFG = {"cam": 0, "demo": False, "port": 8000, "width": 1280, "height": 720, "https": False}
+BASE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))  # folder static/ dan config.json
+CFG = {"cam": 0, "demo": False, "port": 8000, "width": 1280, "height": 720, "https": False, "open": False}
 STATE = {"error": None, "ip": "127.0.0.1", "fps": 0.0}
 LATEST = {"jpeg": None, "seq": 0}
 CMDQ = queue.Queue()
@@ -209,6 +216,8 @@ async def lifespan(app):
     if CFG["https"]:
         print(" HTTPS memakai sertifikat buatan sendiri: di HP pilih Lanjutkan/Advanced > Proceed.")
     print("=" * 60 + "\n")
+    if CFG["open"]:
+        threading.Timer(1.5, lambda: webbrowser.open(f"{scheme}://localhost:{CFG['port']}/")).start()
     yield
     stop.set()
 
@@ -363,7 +372,7 @@ app = Starlette(routes=routes, lifespan=lifespan)
 # ----------------------------------------------------------------------- https
 def make_cert(ip):
     """Sertifikat tanda-tangan-sendiri untuk IP laptop (agar giroskop HP boleh dipakai)."""
-    d = BASE / "data" / "cert"
+    d = reporting.DATA / "cert"
     d.mkdir(parents=True, exist_ok=True)
     crt, key, stamp = d / "server.crt", d / "server.key", d / "ip.txt"
     if crt.exists() and key.exists() and stamp.exists() and stamp.read_text().strip() == ip:
@@ -411,8 +420,11 @@ def main():
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--https", action="store_true", help="HTTPS tanda-tangan-sendiri (perlu untuk giroskop HP)")
+    ap.add_argument("--no-browser", action="store_true", help="jangan buka browser otomatis (default: buka bila dari installer)")
+    ap.add_argument("--open", action="store_true", help="buka browser otomatis")
     a = ap.parse_args()
-    CFG.update(cam=a.cam, demo=a.demo, port=a.port, width=a.width, height=a.height, https=a.https)
+    CFG.update(cam=a.cam, demo=a.demo, port=a.port, width=a.width, height=a.height, https=a.https,
+               open=(a.open or FROZEN) and not a.no_browser)
     APP_CFG = load_cfg()
     kw = {}
     if a.https:
