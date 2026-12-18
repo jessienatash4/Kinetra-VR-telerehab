@@ -156,3 +156,13 @@ table.t td.num{font-family:var(--f-mono);text-align:right} table.t th.num{text-a
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media print{.no-print{display:none!important} body{background:#fff;color:#000} .card{break-inside:avoid;border-color:#bbb}}
 .act[aria-pressed="true"][disabled]{opacity:1}
+
+/* ---- terapi cermin: kartu pratinjau latihan (animasi SMIL di dalam SVG, tidak bergantung pada CSS) */
+.mt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin:12px 0 4px}
+.mt-tools{display:flex;gap:6px;flex-wrap:wrap}
+.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.mt{border:2px solid var(--line);border-radius:var(--r-md);background:var(--surface);padding:6px 6px 6px;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.mt:hover{border-color:var(--outline)}
+.mt.on{border-color:var(--primary-2);box-shadow:0 0 0 3px var(--secondary-c)}
+.mt .pill{display:inline-block;background:#1E2F57;color:#fff;border-radius:99px;padding:2px 12px;font:700 12px/20px var(--f-display);margin-bottom:4px}
+.mt svg{width:100%;height:auto;display:block}

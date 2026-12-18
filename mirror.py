@@ -22,13 +22,13 @@ from statistics import median
 import numpy as np
 
 TASKS = {
-    "buka_tutup": {"nama": "Buka-tutup tangan", "min_s": 3.0,
+    "buka_tutup": {"huruf": "a", "nama": "Buka-tutup tangan", "min_s": 3.0,
                    "instruksi": "Buka lalu genggam tangan sehat perlahan. Ikuti dengan tangan satunya tanpa dipaksa."},
-    "angkat": {"nama": "Angkat-turunkan lengan", "min_s": 3.0,
+    "angkat": {"huruf": "b", "nama": "Angkat-turunkan lengan", "min_s": 3.0,
                "instruksi": "Angkat lengan sehat sampai garis, lalu turunkan perlahan."},
-    "titik": {"nama": "Sentuh titik target", "min_s": 2.0,
-              "instruksi": "Sentuhkan ujung telunjuk sisi sehat ke bola kuning."},
-    "kenop": {"nama": "Putar kenop", "min_s": 3.0,
+    "titik": {"huruf": "c", "nama": "Menyentuh titik target", "min_s": 2.0,
+              "instruksi": "Sentuhkan ujung telunjuk sisi sehat ke titik merah."},
+    "kenop": {"huruf": "d", "nama": "Memutar kenop", "min_s": 3.0,
               "instruksi": "Putar lengan bawah sisi sehat seperti memutar kenop, lalu kembali."},
 }
 ORDER = ["buka_tutup", "angkat", "titik", "kenop"]
@@ -313,7 +313,7 @@ class MirrorEngine:
             self.ep = None
         notice = self.notice if t < self.notice_until else None
         return {
-            "task": self.task, "task_nama": TASKS[self.task]["nama"], "instruksi": TASKS[self.task]["instruksi"],
+            "task": self.task, "task_letter": TASKS[self.task]["huruf"], "task_nama": TASKS[self.task]["nama"], "instruksi": TASKS[self.task]["instruksi"],
             "task_reps": self.task_reps, "reps_per_task": int(self.mc["reps_per_task"]),
             "reps": self.reps, "points": self.points, "stars": self.stars,
             "side": self.side, "affected_side": self.affected_side, "tempo": self.tempo,

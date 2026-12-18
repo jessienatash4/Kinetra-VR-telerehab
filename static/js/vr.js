@@ -1,4 +1,4 @@
-/* vr.js - dunia 3D di HP: tangan virtual, 4 aktivitas (melukis, terapi cermin, balok, koin ke celengan), mode stereo untuk holder cardboard.
+/* vr.js - dunia 3D di HP: tangan virtual, 5 aktivitas (termasuk terapi cermin), mode stereo untuk holder cardboard.
    Pemetaan landmark -> dunia:  x=(lx-0.5)*SCALE*aspek, y=-(ly-0.5)*SCALE, z=-lz*SCALE*aspek
    Kamera berada di z=0.52 menghadap titik asal. Memerlukan three.min.js (r149, global THREE). */
 window.VRWorld = (function () {
@@ -189,38 +189,38 @@ window.VRWorld = (function () {
     var tip = new THREE.Mesh(new THREE.ConeGeometry(0.0075, 0.03, 10), mat(0xef5b62)); tip.position.y = 0.012; brush.add(tip);
     p.userData.brush = brush; p.userData.brushTip = tip; p.add(brush);
 
-    // --- balok: kotak bersekat, lima balok. Posisi dan skor dari server (balok.py); VR hanya menggambar.
+    // --- balok
     var b = new THREE.Group(); props.balok = b; scene.add(b);
-    var bu = b.userData; bu.blocks = [];
-    bu.floor = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0x334155)); b.add(bu.floor);
-    bu.divider = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0xe2e8f0, { r: 0.5 })); b.add(bu.divider);
+    var table = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.26), mat(0x334155)); table.position.set(0, -0.21, 0); b.add(table);
+    b.userData.blocks = []; b.userData.held = null; b.userData.pinched = false;
     var colors = [0xef6b5e, 0xf0b34a, 0x3cc8c0, 0x6aa9ff, 0xb68cff];
     for (var k = 0; k < 5; k++) {
-      var bl = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(colors[k], { r: 0.45 })); bl.visible = false; b.add(bl); bu.blocks.push(bl);
-    }
-    // --- koin ke celengan: nampan, celengan bersaku slot, koin. Posisi dan skor dari server (koin.py).
-    var kg = new THREE.Group(); props.koin = kg; scene.add(kg);
-    var ku = kg.userData; ku.coins = []; ku.fxAt = 0;
-    ku.tray = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0x8a6a4a)); kg.add(ku.tray);
-    ku.bank = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0xf29aa8, { r: 0.5 })); kg.add(ku.bank);
-    ku.slot = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x3a1f26 })); kg.add(ku.slot);
-    for (var q = 0; q < 10; q++) {
-      var cn = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.18, 28), mat(0xf5c542, { r: 0.3, m: 0.6 })); cn.rotation.x = Math.PI / 2;
-      var cg = new THREE.Group(); cg.add(cn); cg.visible = false; cg.userData.mesh = cn; kg.add(cg); ku.coins.push(cg);
+      var bl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), mat(colors[k], { r: 0.45 })); bl.userData = { vy: 0, home: new THREE.Vector3(-0.17 + k * 0.085, -0.175, 0) };
+      bl.position.copy(bl.userData.home); b.add(bl); b.userData.blocks.push(bl);
     }
     // --- terapi cermin: meja, garis cermin, dua avatar (hand/hand2), titik target, kenop, bola
     var mg = new THREE.Group(); props.mirror = mg; scene.add(mg);
     var mtable = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.3), mat(0x8a6a4a)); mtable.position.set(0, -0.21, 0); mg.add(mtable);
     var mline = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.012, 0.3), mat(0xffffff, { e: 0x335577 })); mline.position.set(0, -0.198, 0); mg.add(mline);
-    var mu = mg.userData; mu.targets = []; mu.knobs = []; mu.balls = []; mu.goals = [];
+    var mu = mg.userData; mu.targets = []; mu.knobs = []; mu.balls = []; mu.goals = []; mu.cardT = -1;
+    var cc = document.createElement("canvas"); cc.width = 640; cc.height = 240; mu.cardCtx = cc.getContext("2d");
+    mu.cardTex = new THREE.CanvasTexture(cc);
+    mu.card = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.12), new THREE.MeshBasicMaterial({ map: mu.cardTex, transparent: true, depthWrite: false }));
+    mu.card.position.set(0, 0.18, -0.03); mu.card.renderOrder = 5; mg.add(mu.card);
     for (var mi = 0; mi < 2; mi++) {
-      var tg = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 16), new THREE.MeshBasicMaterial({ color: 0xf0b34a, transparent: true, opacity: 0.9 })); tg.visible = false; mg.add(tg); mu.targets.push(tg);
+      var tg = new THREE.Group();
+      tg.add(new THREE.Mesh(new THREE.SphereGeometry(0.026, 20, 20), new THREE.MeshBasicMaterial({ color: 0xe4474b })));
+      var ring = new THREE.Mesh(new THREE.RingGeometry(0.034, 0.04, 28), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, side: THREE.DoubleSide })); tg.add(ring);
+      tg.visible = false; mg.add(tg); mu.targets.push(tg);
       var kn = new THREE.Group();
-      var kb = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 24), mat(0x6aa9ff, { r: 0.4 })); kb.rotation.x = Math.PI / 2; kn.add(kb);
-      var kt = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.035, 0.008), mat(0xffffff)); kt.position.set(0, 0.025, 0.014); kn.add(kt);
+      var kb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.026, 28), mat(0x1f2a44, { r: 0.5 })); kb.rotation.x = Math.PI / 2; kn.add(kb);
+      var kt = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.042, 0.008), mat(0xffffff)); kt.position.set(0, 0.026, 0.016); kn.add(kt);
       kn.visible = false; mg.add(kn); mu.knobs.push(kn);
       var bl2 = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 20), new THREE.MeshStandardMaterial({ color: 0xef6b5e, roughness: 0.6, transparent: true, opacity: 0.8 })); bl2.visible = false; mg.add(bl2); mu.balls.push(bl2);
-      var gl2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.004), new THREE.MeshBasicMaterial({ color: 0x3cc8c0 })); gl2.visible = false; mg.add(gl2); mu.goals.push(gl2);
+      var gl2 = new THREE.Group();
+      gl2.add(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: 0x3cc8c0 })));
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.03, 16), new THREE.MeshBasicMaterial({ color: 0x3cc8c0 })); cone.position.set(0, -0.026, 0); cone.rotation.x = Math.PI; gl2.add(cone);
+      gl2.visible = false; mg.add(gl2); mu.goals.push(gl2);
     }
     Object.keys(props).forEach(function (k2) { props[k2].visible = false; });
   }
@@ -236,6 +236,8 @@ window.VRWorld = (function () {
   }
   function resetActivity() {
     clearPaint();
+    props.balok.userData.blocks.forEach(function (bl) { bl.position.copy(bl.userData.home); bl.userData.vy = 0; });
+    props.balok.userData.held = null; props.balok.userData.pinched = false;
   }
 
   var C_GOOD = new THREE.Color(0x3cc8c0), C_WARN = new THREE.Color(0xf0b34a), C_BAD = new THREE.Color(0xef6b5e);
@@ -293,54 +295,104 @@ window.VRWorld = (function () {
     } else { u.lastPaint = null; }
   }
 
-  // posisi server (0-1 gambar) -> dunia VR; ukuran server (lebar gambar) -> dunia VR
-  function vx(nx) { return (nx - 0.5) * opt.scale * asp; }
-  function vy(ny) { return -(ny - 0.5) * opt.scale; }
-  function vs(w) { return w * opt.scale * asp; }
-  function beep() {
-    try {
-      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      if (!beep.ctx) beep.ctx = new A();
-      var c = beep.ctx, o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.value = 1320;
-      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.25);
-      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.3);
-    } catch (e) { /* bunyi opsional */ }
-  }
-
-  function updateBalok(d) {
-    var u = props.balok.userData, bk = d.balok;
-    if (!bk) { u.blocks.forEach(function (m) { m.visible = false; }); return; }
-    var S = vs(bk.size), bx = bk.box, W = vs(2 * bx.half_w), D = S * 1.3;
-    u.floor.scale.set(W, S * 0.25, D); u.floor.position.set(vx(bx.cx), vy(bx.floor) - S * 0.125, 0);
-    var dh = Math.max(0.001, (bx.floor - bx.top) * opt.scale);
-    u.divider.scale.set(vs(bx.div_w), dh, D); u.divider.position.set(vx(bx.cx), vy(bx.floor) + dh / 2, 0);
-    u.blocks.forEach(function (m, i) {
-      var b = bk.blocks[i]; if (!b) { m.visible = false; return; }
-      m.visible = true; m.scale.setScalar(S * 0.98);
-      m.position.set(vx(b.x), vy(b.y), b.held ? 0.02 : 0);
-      m.material.emissive.setHex(b.held ? 0x444444 : 0x000000);
+  function updateBalok(d, dt) {
+    var u = props.balok.userData, bl = u.blocks, size = 0.05, top = -0.2;
+    var pinchPt = null, pinching = false;
+    if (d.tracking) {
+      pinchPt = new THREE.Vector3().addVectors(P[4], P[8]).multiplyScalar(0.5);
+      var ratio = d.metrics.pinch;
+      if (u.pinched) pinching = ratio < 0.5; else pinching = ratio < 0.3;
+    }
+    if (pinching && !u.pinched) {
+      var best = null, bd = 0.08;
+      bl.forEach(function (b) { var dd = Math.hypot(b.position.x - pinchPt.x, b.position.y - pinchPt.y); if (dd < bd) { bd = dd; best = b; } });
+      u.held = best;
+    }
+    if (!pinching) u.held = null;
+    u.pinched = pinching;
+    if (u.held && pinchPt) { u.held.position.set(pinchPt.x, pinchPt.y, 0); u.held.userData.vy = 0; }
+    bl.forEach(function (b) {
+      if (b === u.held) return;
+      b.userData.vy -= 1.6 * dt; b.position.y += b.userData.vy * dt;
+      var floor = top + size / 2 + 0.0;
+      bl.forEach(function (o) { if (o !== b && o !== u.held && Math.abs(o.position.x - b.position.x) < size * 0.9 && o.position.y < b.position.y - 0.001) floor = Math.max(floor, o.position.y + size); });
+      if (b.position.y <= floor) { b.position.y = floor; b.userData.vy = 0; }
+      b.position.z += (0 - b.position.z) * 0.2;
     });
   }
 
-  function updateKoin(d) {
-    var u = props.koin.userData, kn = d.koin;
-    if (!kn) { u.coins.forEach(function (g) { g.visible = false; }); return; }
-    var S = vs(kn.size), bk = kn.bank, tr = kn.tray, D = S * 1.6;
-    u.tray.scale.set(vs(2 * tr.half_w), S * 0.2, D); u.tray.position.set(vx(tr.cx), vy(tr.floor) - S * 0.1, 0);
-    var bh = Math.max(0.001, (bk.floor - bk.top) * opt.scale), bw = vs(2 * bk.half_w);
-    u.bank.scale.set(bw, bh, D); u.bank.position.set(vx(bk.cx), vy(bk.floor) + bh / 2, 0);
-    u.slot.scale.set(vs(bk.slot_w), S * 0.12, D * 1.02); u.slot.position.set(vx(bk.cx), vy(bk.top) + 0.002, 0);
-    u.coins.forEach(function (g, i) {
-      var c = kn.coins[i]; if (!c) { g.visible = false; return; }
-      g.visible = true; g.scale.setScalar(S);
-      g.position.set(vx(c.x), vy(c.y), c.held ? 0.03 : 0);
-      g.userData.mesh.material.emissive.setHex(c.held ? 0x554400 : 0x000000);
-    });
-    if (kn.fx && kn.fx.length && clockT - u.fxAt > 0.15) { u.fxAt = clockT; beep(); }
+  function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function wrapText(g, text, x, y, maxW, lh) {
+    var words = String(text).split(" "), line = "";
+    words.forEach(function (w) { var t2 = line ? line + " " + w : w; if (g.measureText(t2).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t2; });
+    if (line) g.fillText(line, x, y);
   }
-
+  var SKIN = "#f3c7a4", SKIN_S = "#b07a55";
+  var BL = "#2563eb";
+  function skinStyle(g) { var gr = g.createLinearGradient(0, 10, 0, 100); gr.addColorStop(0, "#fadbc2"); gr.addColorStop(1, "#edb48e"); g.fillStyle = gr; g.strokeStyle = "#c58b6a"; g.lineWidth = 1.6; }
+  function fs(g) { g.fill(); g.stroke(); }
+  function rotAt(g, a, x, y) { g.translate(x, y); g.rotate(a * Math.PI / 180); g.translate(-x, -y); }
+  function poly(g, pts, col) { g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.moveTo(pts[0], pts[1]); g.lineTo(pts[2], pts[3]); g.lineTo(pts[4], pts[5]); g.closePath(); g.fill(); g.stroke(); }
+  function tickL(g, x1, y1, x2, y2, col) { g.strokeStyle = col || BL; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  function curveArrow(g, d) { g.strokeStyle = BL; g.lineWidth = 5; g.beginPath(); g.moveTo(d[0], d[1]); g.quadraticCurveTo(d[2], d[3], d[4], d[5]); g.stroke(); }
+  // sama dengan kartu SVG di halaman laptop (koordinat viewBox 160x120)
+  function drawGlyph(g, t, T) {
+    var s = 0.5 - 0.5 * Math.cos(T * 2.0944), p = (T % 3) / 3, i;
+    var rg = g.createRadialGradient(80, 64, 4, 80, 64, 54); rg.addColorStop(0, "rgba(201,220,247,.95)"); rg.addColorStop(0.75, "rgba(221,233,250,.6)"); rg.addColorStop(1, "rgba(221,233,250,0)");
+    g.fillStyle = rg; g.beginPath(); g.arc(80, 64, 54, 0, 6.3); g.fill();
+    if (t === "buka_tutup") {
+      var ao = p < 0.4 ? 1 : p < 0.5 ? 1 - (p - 0.4) / 0.1 : p < 0.9 ? 0 : (p - 0.9) / 0.1;
+      g.globalAlpha = ao; skinStyle(g);
+      var fr = [[57, 22, 11, 42, -9, 62], [69, 15, 11, 48, 0, 0], [81, 19, 11, 44, 7, 86], [93, 29, 10, 36, 15, 98]];
+      fr.forEach(function (f) { g.save(); if (f[4]) rotAt(g, f[4], f[5], 62); rrect(g, f[0], f[1], f[2], f[3], f[2] / 2); fs(g); g.restore(); });
+      g.save(); rotAt(g, -38, 66, 68); rrect(g, 39, 58, 30, 12, 6); fs(g); g.restore(); rrect(g, 57, 48, 46, 42, 17); fs(g);
+      g.globalAlpha = 1 - ao; skinStyle(g); rrect(g, 55, 46, 50, 46, 19); fs(g);
+      [[64, 49], [76, 46], [88, 46], [98, 50]].forEach(function (k) { g.beginPath(); g.arc(k[0], k[1], 8, 0, 6.3); fs(g); });
+      rrect(g, 58, 68, 32, 13, 6.5); fs(g); g.globalAlpha = 1;
+      tickL(g, 36, 40, 43, 44); tickL(g, 32, 52, 40, 53); tickL(g, 40, 29, 44, 36);
+      curveArrow(g, [123, 40, 139, 64, 123, 88]); poly(g, [115, 46, 129, 45, 121, 33], BL); poly(g, [115, 84, 129, 85, 121, 96], BL);
+    } else if (t === "angkat") {
+      g.save(); rotAt(g, 18 - 36 * s, 32, 72); skinStyle(g);
+      g.beginPath(); g.moveTo(38, 62); g.lineTo(108, 56); g.quadraticCurveTo(122, 57, 124, 67); g.quadraticCurveTo(122, 78, 108, 79); g.lineTo(38, 84); g.closePath(); fs(g);
+      g.beginPath(); g.moveTo(104, 58); g.quadraticCurveTo(132, 56, 136, 66); g.quadraticCurveTo(132, 74, 108, 76); fs(g);
+      g.fillStyle = "#3b5ba9"; g.strokeStyle = "#2a428a"; rrect(g, 12, 58, 26, 30, 5); fs(g); g.restore();
+      g.strokeStyle = BL; g.lineWidth = 5; g.beginPath(); g.moveTo(146, 30); g.lineTo(146, 100); g.stroke();
+      poly(g, [137, 38, 155, 38, 146, 22], BL); poly(g, [137, 92, 155, 92, 146, 108], BL);
+    } else if (t === "titik") {
+      g.fillStyle = "#e4474b"; g.beginPath(); g.arc(58, 36, p > 0.4 && p < 0.6 ? 19 : 15, 0, 6.3); g.fill();
+      tickL(g, 80, 22, 85, 17, "#e4474b"); tickL(g, 84, 32, 91, 30, "#e4474b"); tickL(g, 76, 14, 78, 7, "#e4474b");
+      g.save(); g.translate(16 * (1 - s), 24 * (1 - s)); skinStyle(g);
+      g.save(); rotAt(g, -24, 72, 98); rrect(g, 66, 52, 13, 46, 6.5); fs(g); g.restore();
+      rrect(g, 62, 82, 46, 40, 16); fs(g); rrect(g, 76, 76, 12, 22, 6); fs(g); rrect(g, 86, 78, 12, 22, 6); fs(g); g.restore();
+    } else {
+      g.fillStyle = "#16224a"; g.beginPath(); g.ellipse(80, 96, 36, 13, 0, 0, 6.3); g.fill();
+      g.fillStyle = "#1e2f57"; g.fillRect(44, 68, 72, 28);
+      g.fillStyle = "#3e56a8"; g.beginPath(); g.ellipse(80, 68, 36, 13, 0, 0, 6.3); g.fill();
+      g.save(); g.translate(80, 68); g.scale(1, 0.36); g.rotate((-40 + 80 * s) * Math.PI / 180); g.fillStyle = "#fff"; rrect(g, -3.5, -34, 7, 30, 3); g.fill(); g.restore();
+      curveArrow(g, [42, 50, 80, 12, 118, 50]); poly(g, [33, 54, 49, 57, 40, 40], BL); poly(g, [127, 54, 111, 57, 120, 40], BL);
+    }
+  }
+  function drawTaskCard(m) {   // kartu contoh gerakan (a)-(d), animasi memeragakan gerakan yang diminta
+    var u = props.mirror.userData, g = u.cardCtx, s = 0.5 + 0.5 * Math.sin(clockT * 2.2), t = m ? m.task : "buka_tutup", i;
+    g.clearRect(0, 0, 640, 240);
+    g.fillStyle = "rgba(15,23,42,0.88)"; rrect(g, 4, 4, 632, 232, 22); g.fill();
+    g.fillStyle = "#1d4ed8"; rrect(g, 80, 12, 480, 46, 23); g.fill();
+    g.fillStyle = "#fff"; g.font = "700 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(m ? "(" + m.task_letter + ") " + m.task_nama : "Terapi cermin", 320, 36);
+    g.save(); g.translate(128, 152); g.scale(1.2, 1.2); g.translate(-80, -62); g.lineCap = "round"; g.lineJoin = "round";
+    drawGlyph(g, t, clockT);
+    g.restore();
+    g.fillStyle = "#e2e8f0"; g.font = "500 22px sans-serif"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    wrapText(g, m ? m.instruksi : "Gerakkan sisi sehat; avatar cermin menirukan.", 250, 96, 366, 28);
+    g.font = "600 19px sans-serif";
+    if (m && m.notice) { g.fillStyle = "#fbbf24"; g.fillText(m.notice, 250, 214); }
+    else if (m) { g.fillStyle = "#94a3b8"; g.fillText("Tugas " + m.task_reps + "/" + m.reps_per_task + "  ·  Poin " + m.points + "  ·  Bintang " + m.stars, 250, 214); }
+    u.cardTex.needsUpdate = true;
+  }
+  var lastMirror = null;
   function updateMirror(d) {
-    var u = props.mirror.userData, m = d.mirror;
+    var u = props.mirror.userData, m = d.mirror; lastMirror = m;
+    if (clockT - u.cardT > 0.1) { u.cardT = clockT; drawTaskCard(m); }
     var show = !!(d.tracking && m && m.healthy_found);
     hand.visible = show; hand2.visible = show;
     ["targets", "knobs", "balls", "goals"].forEach(function (k) { u[k].forEach(function (o) { o.visible = false; }); });
@@ -422,6 +474,8 @@ window.VRWorld = (function () {
 
   function tick(dt) {
     headQ.slerp(headTarget(), gyro.on ? 0.4 : 0.25);
+    if (last && act === "balok" && props.balok.visible) updateBalok(last, dt);
+    if (act === "mirror" && props.mirror.visible) { var mu2 = props.mirror.userData; if (clockT - mu2.cardT > 0.1) { mu2.cardT = clockT; drawTaskCard(lastMirror); } }
     if (info && vr) drawHud();
   }
 
@@ -474,14 +528,10 @@ window.VRWorld = (function () {
       if (detectedHands[0]) updateHand(detectedHands[0].landmarks, false);
       if (detectedHands[1]) updateHand(detectedHands[1].landmarks, true);
       if (act === "melukis") updateMelukis(d);
-      if (act === "balok") updateBalok(d);
-      if (act === "koin") updateKoin(d);
     } else {
       hand.visible = false;
       hand2.visible = false;
       if (act === "melukis") updateMelukis(d);
-      if (act === "balok") updateBalok(d);
-      if (act === "koin") updateKoin(d);
     }
   }
 

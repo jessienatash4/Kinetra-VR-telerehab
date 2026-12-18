@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kinetra - Laptop</title>
-<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/app.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -95,36 +95,6 @@
       <p class="small muted" style="margin:10px 0 0">Tahap dipilih sebelum sesi dimulai. Tahap bebas tidak memiliki nilai akurasi. Warna kuas dipilih di HP.</p>
     </section>
 
-    <section class="card" id="balokCard" style="display:none">
-      <div class="hd"><h3>Memindahkan balok</h3><span class="pill mono" id="blkRound">-</span></div>
-      <div class="field" style="margin-top:0"><label for="blkSize">Ukuran balok</label>
-        <select id="blkSize"><option value="besar">Besar</option><option value="sedang">Sedang</option><option value="kecil">Kecil</option></select></div>
-      <div class="field"><label for="blkDiv">Tinggi sekat</label>
-        <select id="blkDiv"><option value="rendah">Rendah</option><option value="sedang">Sedang</option><option value="tinggi">Tinggi</option></select></div>
-      <div class="tiles">
-        <div class="tile"><div class="k">Balok pindah</div><div><span class="v" id="blkMoved">0</span></div></div>
-        <div class="tile"><div class="k">Balok per menit</div><div><span class="v" id="blkRate">-</span></div></div>
-        <div class="tile"><div class="k">Dilepas dari ketinggian</div><div><span class="v" id="blkDrop">0</span></div></div>
-        <div class="tile"><div class="k">Waktu aktif</div><div><span class="v" id="blkTime">0</span><span class="u">dtk</span></div></div>
-      </div>
-      <p class="small muted" style="margin:10px 0 0">Ukuran dan sekat dipilih sebelum sesi dimulai. Penghitungan oleh mesin VR dari kontak virtual, bukan dari kamera. Belum setara Box and Block Test sebelum ada studi validitas.</p>
-    </section>
-
-    <section class="card" id="koinCard" style="display:none">
-      <div class="hd"><h3>Koin ke celengan</h3><span class="pill mono" id="koiProg">-</span></div>
-      <div class="field" style="margin-top:0"><label for="koiSize">Ukuran koin</label>
-        <select id="koiSize"><option value="besar">Besar</option><option value="sedang">Sedang</option><option value="kecil">Kecil</option></select></div>
-      <div class="field"><label for="koiSlot">Lebar slot</label>
-        <select id="koiSlot"><option value="lebar">Lebar</option><option value="sedang">Sedang</option><option value="sempit">Sempit</option></select></div>
-      <div class="tiles">
-        <div class="tile"><div class="k">Koin masuk</div><div><span class="v" id="koiSaved">0</span></div></div>
-        <div class="tile"><div class="k">Koin per menit</div><div><span class="v" id="koiRate">-</span></div></div>
-        <div class="tile"><div class="k">Akurasi penempatan</div><div><span class="v" id="koiAcc">-</span><span class="u">%</span></div></div>
-        <div class="tile"><div class="k">Koin jatuh</div><div><span class="v" id="koiDrop">0</span></div></div>
-      </div>
-      <p class="small muted" style="margin:10px 0 0">Mulai dengan koin besar dan slot lebar. Pinch objek kecil paling sulit dilacak webcam karena jari saling menutup. Ukuran dan slot dipilih sebelum sesi dimulai.</p>
-    </section>
-
     <section class="card" id="mirrorCard" style="display:none">
       <div class="hd"><h3>Terapi cermin</h3><span class="pill mono" id="mirTask">-</span></div>
       <div class="field" style="margin-top:0"><label for="mirSide">Sisi sehat (sumber gerak)</label>
@@ -133,6 +103,140 @@
         <select id="mirTempo"><option value="lambat">Lambat</option><option value="bebas">Bebas</option></select></div>
       <div class="field"><label for="mirTaskSel">Tugas</label>
         <select id="mirTaskSel"><option value="auto">Bergantian otomatis</option><option value="buka_tutup">Buka-tutup tangan</option><option value="angkat">Angkat-turunkan lengan</option><option value="titik">Sentuh titik target</option><option value="kenop">Putar kenop</option></select></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FADBC2"/><stop offset="1" stop-color="#EDB48E"/></linearGradient>
+  <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#C9DCF7"/><stop offset="0.75" stop-color="#DDE9FA"/><stop offset="1" stop-color="#EAF1FC" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gGlow2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6EEFB"/><stop offset="1" stop-color="#D4E2F8"/></linearGradient>
+</defs></svg>
+      <div class="mt-head">
+        <div><b>Mirror Therapy</b><div class="small muted">Kartu pratinjau latihan. Klik kartu untuk mengunci satu tugas; pilih “Bergantian otomatis” di menu Tugas untuk kembali.</div></div>
+        <div class="mt-tools"><button type="button" class="btn sm" id="mtStyle" aria-pressed="false">Gaya: Ikon</button><button type="button" class="btn sm" id="mtPause" aria-pressed="false">Jeda animasi</button></div>
+      </div>
+      <div class="mt-grid" id="mtGrid">
+        <button type="button" class="mt" data-task="buka_tutup" aria-label="Tugas a: Buka–tutup tangan">
+          <span class="pill">(a) Buka–tutup tangan</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><ellipse cx="80" cy="64" rx="54" ry="48" fill="url(#gGlow)"/><g opacity="1"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.4;0.5;0.9;1" dur="3s" repeatCount="indefinite"/>
+ <rect x="57" y="22" width="11" height="42" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-9 62 62)"/><rect x="69" y="15" width="11" height="48" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="81" y="19" width="11" height="44" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(7 86 62)"/><rect x="93" y="29" width="10" height="36" rx="5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(15 98 62)"/>
+ <rect x="39" y="58" width="30" height="12" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-38 66 68)"/><rect x="57" y="48" width="46" height="42" rx="17" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <path d="M66 74 Q80 82 94 74" fill="none" stroke="#E0A582" stroke-width="1.6" stroke-linecap="round"/></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.9;1" dur="3s" repeatCount="indefinite"/>
+ <rect x="55" y="46" width="50" height="46" rx="19" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <circle cx="64" cy="49" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="76" cy="46" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="88" cy="46" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="98" cy="50" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="58" y="68" width="32" height="13" rx="6.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /></g>
+ <line x1="36" y1="40" x2="43" y2="44" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="32" y1="52" x2="40" y2="53" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="40" y1="29" x2="44" y2="36" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M123 40 Q139 64 123 88" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="115,46 129,45 121,33" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="115,84 129,85 121,96" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="mt" data-task="angkat" aria-label="Tugas b: Angkat–turunkan lengan">
+          <span class="pill">(b) Angkat–turunkan lengan</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><ellipse cx="80" cy="64" rx="54" ry="48" fill="url(#gGlow)"/><g transform="rotate(18 32 72)"><animateTransform attributeName="transform" type="rotate" values="18 32 72;-18 32 72;18 32 72" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3s" repeatCount="indefinite"/>
+ <path d="M38 62 L108 56 Q122 57 124 67 Q122 78 108 79 L38 84 Z" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <path d="M104 58 Q132 56 136 66 Q132 74 108 76" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="12" y="58" width="26" height="30" rx="5" fill="#3B5BA9" stroke="#2A428A" stroke-width="1.6"/></g>
+ <line x1="146" y1="30" x2="146" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="137,38 155,38 146,22" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="137,92 155,92 146,108" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/>
+ <line x1="112" y1="98" x2="116" y2="92" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="120" y1="102" x2="123" y2="95" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="mt" data-task="titik" aria-label="Tugas c: Menyentuh titik target">
+          <span class="pill">(c) Menyentuh titik target</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><ellipse cx="80" cy="64" rx="54" ry="48" fill="url(#gGlow)"/><circle cx="58" cy="36" r="15" fill="#E4474B"><animate attributeName="r" values="15;15;19;15" keyTimes="0;0.4;0.5;1" dur="2.6s" repeatCount="indefinite"/></circle>
+ <line x1="80" y1="22" x2="85" y2="17" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/><line x1="84" y1="32" x2="91" y2="30" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/><line x1="76" y1="14" x2="78" y2="7" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/>
+ <g transform="translate(16 24)"><animateTransform attributeName="transform" type="translate" values="16 24;0 0;16 24" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="2.6s" repeatCount="indefinite"/>
+  <rect x="66" y="52" width="13" height="46" rx="6.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-24 72 98)"/>
+  <rect x="62" y="82" width="46" height="40" rx="16" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+  <rect x="76" y="76" width="12" height="22" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><rect x="86" y="78" width="12" height="22" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ </g></svg>
+        </button>
+        <button type="button" class="mt" data-task="kenop" aria-label="Tugas d: Memutar kenop">
+          <span class="pill">(d) Memutar kenop</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><ellipse cx="80" cy="64" rx="54" ry="48" fill="url(#gGlow)"/><ellipse cx="80" cy="96" rx="36" ry="13" fill="#16224A"/><rect x="44" y="68" width="72" height="28" fill="#1E2F57"/>
+ <ellipse cx="80" cy="68" rx="36" ry="13" fill="#3E56A8"/>
+ <g transform="translate(80 68) scale(1 .36)"><g transform="rotate(-40)"><animateTransform attributeName="transform" type="rotate" values="-40 0 0;40 0 0;-40 0 0" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3s" repeatCount="indefinite"/><rect x="-3.5" y="-34" width="7" height="30" rx="3" fill="#fff"/></g></g>
+ <path d="M42 50 Q80 12 118 50" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="33,54 49,57 40,40" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="127,54 111,57 120,40" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="mt-grid" id="mtGrid2" style="display:none">
+        <button type="button" class="mt" data-task="buka_tutup" aria-label="Tugas a: Buka–tutup tangan">
+          <span class="pill">(a) Buka–tutup tangan</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><rect width="160" height="120" rx="10" fill="url(#gGlow2)"/>
+<rect x="70" y="14" width="86" height="62" rx="5" fill="#1E2F57"/><rect x="74" y="18" width="78" height="54" rx="3" fill="#CFE0FA"/>
+<rect x="104" y="76" width="18" height="8" fill="#1E2F57"/><rect x="94" y="83" width="38" height="4" rx="2" fill="#1E2F57"/>
+<svg x="75" y="19" width="76" height="52" viewBox="0 0 160 120"><g opacity="1"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.4;0.5;0.9;1" dur="3s" repeatCount="indefinite"/>
+ <rect x="57" y="22" width="11" height="42" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-9 62 62)"/><rect x="69" y="15" width="11" height="48" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="81" y="19" width="11" height="44" rx="5.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(7 86 62)"/><rect x="93" y="29" width="10" height="36" rx="5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(15 98 62)"/>
+ <rect x="39" y="58" width="30" height="12" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-38 66 68)"/><rect x="57" y="48" width="46" height="42" rx="17" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <path d="M66 74 Q80 82 94 74" fill="none" stroke="#E0A582" stroke-width="1.6" stroke-linecap="round"/></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.4;0.5;0.9;1" dur="3s" repeatCount="indefinite"/>
+ <rect x="55" y="46" width="50" height="46" rx="19" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <circle cx="64" cy="49" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="76" cy="46" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="88" cy="46" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><circle cx="98" cy="50" r="8" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="58" y="68" width="32" height="13" rx="6.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /></g>
+ <line x1="36" y1="40" x2="43" y2="44" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="32" y1="52" x2="40" y2="53" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="40" y1="29" x2="44" y2="36" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/>
+ <path d="M123 40 Q139 64 123 88" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="115,46 129,45 121,33" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="115,84 129,85 121,96" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<rect x="0" y="94" width="160" height="26" fill="#D9B48A"/>
+<path d="M0 120 L0 96 Q8 78 32 76 Q58 78 66 100 L66 120 Z" fill="#22305A"/>
+<path d="M30 60 L30 78 L44 78 L44 60 Z" fill="#E9B896"/>
+<path d="M10 44 Q8 18 32 16 Q56 18 54 44 Q54 62 44 66 L22 66 Q10 62 10 44 Z" fill="#2B2430"/>
+<path d="M12 34 Q-2 44 6 72 Q10 80 16 70 Q14 56 20 46 Z" fill="#2B2430"/>
+<ellipse cx="52" cy="46" rx="4" ry="6.5" fill="#E9B896"/>
+<path d="M20 28 Q32 20 46 28" fill="none" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="mt" data-task="angkat" aria-label="Tugas b: Angkat–turunkan lengan">
+          <span class="pill">(b) Angkat–turunkan lengan</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><rect width="160" height="120" rx="10" fill="url(#gGlow2)"/>
+<rect x="70" y="14" width="86" height="62" rx="5" fill="#1E2F57"/><rect x="74" y="18" width="78" height="54" rx="3" fill="#CFE0FA"/>
+<rect x="104" y="76" width="18" height="8" fill="#1E2F57"/><rect x="94" y="83" width="38" height="4" rx="2" fill="#1E2F57"/>
+<svg x="75" y="19" width="76" height="52" viewBox="0 0 160 120"><g transform="rotate(18 32 72)"><animateTransform attributeName="transform" type="rotate" values="18 32 72;-18 32 72;18 32 72" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3s" repeatCount="indefinite"/>
+ <path d="M38 62 L108 56 Q122 57 124 67 Q122 78 108 79 L38 84 Z" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <path d="M104 58 Q132 56 136 66 Q132 74 108 76" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ <rect x="12" y="58" width="26" height="30" rx="5" fill="#3B5BA9" stroke="#2A428A" stroke-width="1.6"/></g>
+ <line x1="146" y1="30" x2="146" y2="100" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="137,38 155,38 146,22" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="137,92 155,92 146,108" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/>
+ <line x1="112" y1="98" x2="116" y2="92" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/><line x1="120" y1="102" x2="123" y2="95" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round"/></svg>
+<rect x="0" y="94" width="160" height="26" fill="#D9B48A"/>
+<path d="M0 120 L0 96 Q8 78 32 76 Q58 78 66 100 L66 120 Z" fill="#22305A"/>
+<path d="M30 60 L30 78 L44 78 L44 60 Z" fill="#E9B896"/>
+<path d="M10 44 Q8 18 32 16 Q56 18 54 44 Q54 62 44 66 L22 66 Q10 62 10 44 Z" fill="#2B2430"/>
+<path d="M12 34 Q-2 44 6 72 Q10 80 16 70 Q14 56 20 46 Z" fill="#2B2430"/>
+<ellipse cx="52" cy="46" rx="4" ry="6.5" fill="#E9B896"/>
+<path d="M20 28 Q32 20 46 28" fill="none" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="mt" data-task="titik" aria-label="Tugas c: Menyentuh titik target">
+          <span class="pill">(c) Menyentuh titik target</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><rect width="160" height="120" rx="10" fill="url(#gGlow2)"/>
+<rect x="70" y="14" width="86" height="62" rx="5" fill="#1E2F57"/><rect x="74" y="18" width="78" height="54" rx="3" fill="#CFE0FA"/>
+<rect x="104" y="76" width="18" height="8" fill="#1E2F57"/><rect x="94" y="83" width="38" height="4" rx="2" fill="#1E2F57"/>
+<svg x="75" y="19" width="76" height="52" viewBox="0 0 160 120"><circle cx="58" cy="36" r="15" fill="#E4474B"><animate attributeName="r" values="15;15;19;15" keyTimes="0;0.4;0.5;1" dur="2.6s" repeatCount="indefinite"/></circle>
+ <line x1="80" y1="22" x2="85" y2="17" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/><line x1="84" y1="32" x2="91" y2="30" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/><line x1="76" y1="14" x2="78" y2="7" stroke="#E4474B" stroke-width="2.6" stroke-linecap="round"/>
+ <g transform="translate(16 24)"><animateTransform attributeName="transform" type="translate" values="16 24;0 0;16 24" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="2.6s" repeatCount="indefinite"/>
+  <rect x="66" y="52" width="13" height="46" rx="6.5" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" transform="rotate(-24 72 98)"/>
+  <rect x="62" y="82" width="46" height="40" rx="16" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+  <rect x="76" y="76" width="12" height="22" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" /><rect x="86" y="78" width="12" height="22" rx="6" fill="url(#gSkin)" stroke="#C58B6A" stroke-width="1.6" stroke-linejoin="round" />
+ </g></svg>
+<rect x="0" y="94" width="160" height="26" fill="#D9B48A"/>
+<path d="M0 120 L0 96 Q8 78 32 76 Q58 78 66 100 L66 120 Z" fill="#22305A"/>
+<path d="M30 60 L30 78 L44 78 L44 60 Z" fill="#E9B896"/>
+<path d="M10 44 Q8 18 32 16 Q56 18 54 44 Q54 62 44 66 L22 66 Q10 62 10 44 Z" fill="#2B2430"/>
+<path d="M12 34 Q-2 44 6 72 Q10 80 16 70 Q14 56 20 46 Z" fill="#2B2430"/>
+<ellipse cx="52" cy="46" rx="4" ry="6.5" fill="#E9B896"/>
+<path d="M20 28 Q32 20 46 28" fill="none" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="mt" data-task="kenop" aria-label="Tugas d: Memutar kenop">
+          <span class="pill">(d) Memutar kenop</span>
+          <svg viewBox="0 0 160 120" role="img" aria-hidden="true"><rect width="160" height="120" rx="10" fill="url(#gGlow2)"/>
+<rect x="70" y="14" width="86" height="62" rx="5" fill="#1E2F57"/><rect x="74" y="18" width="78" height="54" rx="3" fill="#CFE0FA"/>
+<rect x="104" y="76" width="18" height="8" fill="#1E2F57"/><rect x="94" y="83" width="38" height="4" rx="2" fill="#1E2F57"/>
+<svg x="75" y="19" width="76" height="52" viewBox="0 0 160 120"><ellipse cx="80" cy="96" rx="36" ry="13" fill="#16224A"/><rect x="44" y="68" width="72" height="28" fill="#1E2F57"/>
+ <ellipse cx="80" cy="68" rx="36" ry="13" fill="#3E56A8"/>
+ <g transform="translate(80 68) scale(1 .36)"><g transform="rotate(-40)"><animateTransform attributeName="transform" type="rotate" values="-40 0 0;40 0 0;-40 0 0" keyTimes="0.000;0.500;1.000" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" dur="3s" repeatCount="indefinite"/><rect x="-3.5" y="-34" width="7" height="30" rx="3" fill="#fff"/></g></g>
+ <path d="M42 50 Q80 12 118 50" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/><polygon points="33,54 49,57 40,40" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/><polygon points="127,54 111,57 120,40" fill="#2563EB" stroke="#2563EB" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<rect x="0" y="94" width="160" height="26" fill="#D9B48A"/>
+<path d="M0 120 L0 96 Q8 78 32 76 Q58 78 66 100 L66 120 Z" fill="#22305A"/>
+<path d="M30 60 L30 78 L44 78 L44 60 Z" fill="#E9B896"/>
+<path d="M10 44 Q8 18 32 16 Q56 18 54 44 Q54 62 44 66 L22 66 Q10 62 10 44 Z" fill="#2B2430"/>
+<path d="M12 34 Q-2 44 6 72 Q10 80 16 70 Q14 56 20 46 Z" fill="#2B2430"/>
+<ellipse cx="52" cy="46" rx="4" ry="6.5" fill="#E9B896"/>
+<path d="M20 28 Q32 20 46 28" fill="none" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="small mono" id="mirInstr" style="margin:2px 0 10px">-</div>
       <div class="tiles">
         <div class="tile"><div class="k">Poin</div><div><span class="v" id="mirPts">0</span></div></div>
         <div class="tile"><div class="k">Bintang</div><div><span class="v" id="mirStars">0</span></div></div>
@@ -179,6 +283,6 @@
 
 <script src="/static/js/net.js"></script>
 <script src="/static/js/common.js"></script>
-<script src="/static/js/laptop.js?v=4"></script>
+<script src="/static/js/laptop.js?v=5"></script>
 </body>
 </html>
