@@ -1,4 +1,4 @@
-/* vr.js - dunia 3D di HP: tangan virtual, 5 aktivitas (termasuk terapi cermin), mode stereo untuk holder cardboard.
+/* vr.js - dunia 3D di HP: tangan virtual, 4 aktivitas (melukis, terapi cermin, balok, koin ke celengan), mode stereo untuk holder cardboard.
    Pemetaan landmark -> dunia:  x=(lx-0.5)*SCALE*aspek, y=-(ly-0.5)*SCALE, z=-lz*SCALE*aspek
    Kamera berada di z=0.52 menghadap titik asal. Memerlukan three.min.js (r149, global THREE). */
 window.VRWorld = (function () {
@@ -189,14 +189,24 @@ window.VRWorld = (function () {
     var tip = new THREE.Mesh(new THREE.ConeGeometry(0.0075, 0.03, 10), mat(0xef5b62)); tip.position.y = 0.012; brush.add(tip);
     p.userData.brush = brush; p.userData.brushTip = tip; p.add(brush);
 
-    // --- balok
+    // --- balok: kotak bersekat, lima balok. Posisi dan skor dari server (balok.py); VR hanya menggambar.
     var b = new THREE.Group(); props.balok = b; scene.add(b);
-    var table = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.02, 0.26), mat(0x334155)); table.position.set(0, -0.21, 0); b.add(table);
-    b.userData.blocks = []; b.userData.held = null; b.userData.pinched = false;
+    var bu = b.userData; bu.blocks = [];
+    bu.floor = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0x334155)); b.add(bu.floor);
+    bu.divider = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0xe2e8f0, { r: 0.5 })); b.add(bu.divider);
     var colors = [0xef6b5e, 0xf0b34a, 0x3cc8c0, 0x6aa9ff, 0xb68cff];
     for (var k = 0; k < 5; k++) {
-      var bl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), mat(colors[k], { r: 0.45 })); bl.userData = { vy: 0, home: new THREE.Vector3(-0.17 + k * 0.085, -0.175, 0) };
-      bl.position.copy(bl.userData.home); b.add(bl); b.userData.blocks.push(bl);
+      var bl = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(colors[k], { r: 0.45 })); bl.visible = false; b.add(bl); bu.blocks.push(bl);
+    }
+    // --- koin ke celengan: nampan, celengan bersaku slot, koin. Posisi dan skor dari server (koin.py).
+    var kg = new THREE.Group(); props.koin = kg; scene.add(kg);
+    var ku = kg.userData; ku.coins = []; ku.fxAt = 0;
+    ku.tray = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0x8a6a4a)); kg.add(ku.tray);
+    ku.bank = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0xf29aa8, { r: 0.5 })); kg.add(ku.bank);
+    ku.slot = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x3a1f26 })); kg.add(ku.slot);
+    for (var q = 0; q < 10; q++) {
+      var cn = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.18, 28), mat(0xf5c542, { r: 0.3, m: 0.6 })); cn.rotation.x = Math.PI / 2;
+      var cg = new THREE.Group(); cg.add(cn); cg.visible = false; cg.userData.mesh = cn; kg.add(cg); ku.coins.push(cg);
     }
     // --- terapi cermin: meja, garis cermin, dua avatar (hand/hand2), titik target, kenop, bola
     var mg = new THREE.Group(); props.mirror = mg; scene.add(mg);
@@ -236,8 +246,6 @@ window.VRWorld = (function () {
   }
   function resetActivity() {
     clearPaint();
-    props.balok.userData.blocks.forEach(function (bl) { bl.position.copy(bl.userData.home); bl.userData.vy = 0; });
-    props.balok.userData.held = null; props.balok.userData.pinched = false;
   }
 
   var C_GOOD = new THREE.Color(0x3cc8c0), C_WARN = new THREE.Color(0xf0b34a), C_BAD = new THREE.Color(0xef6b5e);
@@ -295,30 +303,50 @@ window.VRWorld = (function () {
     } else { u.lastPaint = null; }
   }
 
-  function updateBalok(d, dt) {
-    var u = props.balok.userData, bl = u.blocks, size = 0.05, top = -0.2;
-    var pinchPt = null, pinching = false;
-    if (d.tracking) {
-      pinchPt = new THREE.Vector3().addVectors(P[4], P[8]).multiplyScalar(0.5);
-      var ratio = d.metrics.pinch;
-      if (u.pinched) pinching = ratio < 0.5; else pinching = ratio < 0.3;
-    }
-    if (pinching && !u.pinched) {
-      var best = null, bd = 0.08;
-      bl.forEach(function (b) { var dd = Math.hypot(b.position.x - pinchPt.x, b.position.y - pinchPt.y); if (dd < bd) { bd = dd; best = b; } });
-      u.held = best;
-    }
-    if (!pinching) u.held = null;
-    u.pinched = pinching;
-    if (u.held && pinchPt) { u.held.position.set(pinchPt.x, pinchPt.y, 0); u.held.userData.vy = 0; }
-    bl.forEach(function (b) {
-      if (b === u.held) return;
-      b.userData.vy -= 1.6 * dt; b.position.y += b.userData.vy * dt;
-      var floor = top + size / 2 + 0.0;
-      bl.forEach(function (o) { if (o !== b && o !== u.held && Math.abs(o.position.x - b.position.x) < size * 0.9 && o.position.y < b.position.y - 0.001) floor = Math.max(floor, o.position.y + size); });
-      if (b.position.y <= floor) { b.position.y = floor; b.userData.vy = 0; }
-      b.position.z += (0 - b.position.z) * 0.2;
+  // posisi server (0-1 gambar) -> dunia VR; ukuran server (lebar gambar) -> dunia VR
+  function vx(nx) { return (nx - 0.5) * opt.scale * asp; }
+  function vy(ny) { return -(ny - 0.5) * opt.scale; }
+  function vs(w) { return w * opt.scale * asp; }
+  function beep() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      if (!beep.ctx) beep.ctx = new A();
+      var c = beep.ctx, o = c.createOscillator(), g = c.createGain(); o.type = "triangle"; o.frequency.value = 1320;
+      g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.25);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.3);
+    } catch (e) { /* bunyi opsional */ }
+  }
+
+  function updateBalok(d) {
+    var u = props.balok.userData, bk = d.balok;
+    if (!bk) { u.blocks.forEach(function (m) { m.visible = false; }); return; }
+    var S = vs(bk.size), bx = bk.box, W = vs(2 * bx.half_w), D = S * 1.3;
+    u.floor.scale.set(W, S * 0.25, D); u.floor.position.set(vx(bx.cx), vy(bx.floor) - S * 0.125, 0);
+    var dh = Math.max(0.001, (bx.floor - bx.top) * opt.scale);
+    u.divider.scale.set(vs(bx.div_w), dh, D); u.divider.position.set(vx(bx.cx), vy(bx.floor) + dh / 2, 0);
+    u.blocks.forEach(function (m, i) {
+      var b = bk.blocks[i]; if (!b) { m.visible = false; return; }
+      m.visible = true; m.scale.setScalar(S * 0.98);
+      m.position.set(vx(b.x), vy(b.y), b.held ? 0.02 : 0);
+      m.material.emissive.setHex(b.held ? 0x444444 : 0x000000);
     });
+  }
+
+  function updateKoin(d) {
+    var u = props.koin.userData, kn = d.koin;
+    if (!kn) { u.coins.forEach(function (g) { g.visible = false; }); return; }
+    var S = vs(kn.size), bk = kn.bank, tr = kn.tray, D = S * 1.6;
+    u.tray.scale.set(vs(2 * tr.half_w), S * 0.2, D); u.tray.position.set(vx(tr.cx), vy(tr.floor) - S * 0.1, 0);
+    var bh = Math.max(0.001, (bk.floor - bk.top) * opt.scale), bw = vs(2 * bk.half_w);
+    u.bank.scale.set(bw, bh, D); u.bank.position.set(vx(bk.cx), vy(bk.floor) + bh / 2, 0);
+    u.slot.scale.set(vs(bk.slot_w), S * 0.12, D * 1.02); u.slot.position.set(vx(bk.cx), vy(bk.top) + 0.002, 0);
+    u.coins.forEach(function (g, i) {
+      var c = kn.coins[i]; if (!c) { g.visible = false; return; }
+      g.visible = true; g.scale.setScalar(S);
+      g.position.set(vx(c.x), vy(c.y), c.held ? 0.03 : 0);
+      g.userData.mesh.material.emissive.setHex(c.held ? 0x554400 : 0x000000);
+    });
+    if (kn.fx && kn.fx.length && clockT - u.fxAt > 0.15) { u.fxAt = clockT; beep(); }
   }
 
   function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -474,7 +502,6 @@ window.VRWorld = (function () {
 
   function tick(dt) {
     headQ.slerp(headTarget(), gyro.on ? 0.4 : 0.25);
-    if (last && act === "balok" && props.balok.visible) updateBalok(last, dt);
     if (act === "mirror" && props.mirror.visible) { var mu2 = props.mirror.userData; if (clockT - mu2.cardT > 0.1) { mu2.cardT = clockT; drawTaskCard(lastMirror); } }
     if (info && vr) drawHud();
   }
@@ -528,10 +555,14 @@ window.VRWorld = (function () {
       if (detectedHands[0]) updateHand(detectedHands[0].landmarks, false);
       if (detectedHands[1]) updateHand(detectedHands[1].landmarks, true);
       if (act === "melukis") updateMelukis(d);
+      if (act === "balok") updateBalok(d);
+      if (act === "koin") updateKoin(d);
     } else {
       hand.visible = false;
       hand2.visible = false;
       if (act === "melukis") updateMelukis(d);
+      if (act === "balok") updateBalok(d);
+      if (act === "koin") updateKoin(d);
     }
   }
 
