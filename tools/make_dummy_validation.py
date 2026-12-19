@@ -2,7 +2,7 @@
 make_dummy_validation.py - membuat DATA DUMMY (sintetis) untuk mencoba alur validasi goniometer.
 
 Data ini diacak dengan seed tetap. BUKAN hasil pengukuran, tidak boleh dikutip sebagai akurasi Kinetra.
-Keluaran: data/validation/contoh_dummy/{kinetra_angles.csv, goniometer.csv, summary.md, README.md}
+Keluaran: data/validation/contoh_dummy/{kinetra_angles.csv, goniometer.csv, README.md}
 
     python tools/make_dummy_validation.py              # 20 relawan, tangan kanan
     python tools/make_dummy_validation.py --subjects 30 --seed 7
@@ -58,14 +58,13 @@ def main():
             w.writeheader()
             w.writerows(rows)
     pairs, _ = vg.load_pairs(out / "kinetra_angles.csv", out / "goniometer.csv")
-    text, s = vg.report(pairs, "CONTOH DUMMY (sintetis), bukan hasil validasi", dummy=True)
-    (out / "summary.md").write_text(text, encoding="utf-8")
+    _, s = vg.report(pairs, "CONTOH DUMMY (sintetis), bukan hasil validasi", dummy=True)
     (out / "README.md").write_text(
         "# Data dummy validasi goniometer\n\n"
         "**SINTETIS.** Semua angka di folder ini dibuat oleh `tools/make_dummy_validation.py` (seed tetap) hanya untuk mencoba alur "
         "`validate_goniometer.py analyze` dan format berkas. Tidak ada relawan dan tidak ada pengukuran nyata. "
         "Jangan dikutip sebagai akurasi Kinetra; angka akurasi hanya boleh berasal dari `data/validation/` setelah pengukuran sungguhan.\n\n"
-        "Cara membaca ulang: `python tools/validate_goniometer.py analyze --dir data/validation/contoh_dummy --dummy`\n",
+        "Hasil contoh ada di README utama. Untuk menghitung ulang: `python tools/validate_goniometer.py analyze --dir data/validation/contoh_dummy --dummy`\n",
         encoding="utf-8")
     print(f"{len(pairs)} pasang dummy ditulis ke {out}")
     print(vg.fmt(s))
