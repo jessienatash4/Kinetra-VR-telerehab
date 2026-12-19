@@ -98,6 +98,25 @@ pip install -r requirements.txt
 
 On Windows you can double-click `jalankan.bat` instead. On macOS or Linux run `./jalankan.sh`. In VS Code, the Run and Debug menu already has three launch configurations.
 
+## Windows installer
+
+[#windows-installer](#windows-installer)
+
+For people who do not use Python: download `Kinetra-Setup.exe`, double-click, and use the **Kinetra** icon. No Python, no command line. The browser opens by itself; the phone address is printed in the black window and shown on the laptop page. Session data is stored in `%LOCALAPPDATA%\Kinetra\data`.
+
+To build it (all tools are free), run `installer\build_windows.bat` (needs Python 3.10 to 3.12 and [Inno Setup 6](https://jrsoftware.org/isdl.php)). The installer is not code-signed, so Windows SmartScreen may show "Windows protected your PC": choose **More info > Run anyway**. The first run also asks Windows Firewall to allow the app on private networks; allow it so the phone can connect.
+
+## Web version (no installation)
+
+[#web-version](#web-version)
+
+Open the site in Chrome or Edge on the laptop, press **Mulai dengan kamera**, and the app runs entirely in the browser: MediaPipe Hand Landmarker (JavaScript) tracks the hand, and the same Python scoring code (`evaluator.py`, `mirror.py`, `paint.py`, `balok.py`, `koin.py`) runs in the browser through [Pyodide](https://pyodide.org), so scores match the laptop version. The laptop page shows a link for the phone; open it on the phone, tap **Mode VR**, and put the phone in the cardboard headset. Camera video never leaves the laptop. Session reports are stored in the browser (IndexedDB and localStorage).
+
+- Build locally: `python tools/build_web.py site`, then serve `site/` with any static server (`python -m http.server`), for example at `http://localhost:8000`.
+- Publish for free: enable **Settings > Pages > Source: GitHub Actions**; `.github/workflows/pages.yml` publishes on every push to `main`.
+- Needs internet on first load (Pyodide, NumPy, MediaPipe and the hand model come from public CDNs), and the laptop-to-phone link uses WebRTC through the free PeerJS signalling server (only connection setup passes through it; hand data goes directly between the devices). Networks that block WebRTC may not connect.
+- The camera path with a real hand has not been verified yet: the browser pipeline was tested with Chrome's synthetic camera and with the demo hand.
+
 ## Run
 
 [#run](#run)

@@ -8,7 +8,10 @@ laptop-HP bisa diuji tanpa webcam.
 import collections
 import time
 
-import cv2
+try:
+    import cv2  # tidak ada di versi web (Pyodide); hanya dipakai untuk menggambar dan mengolah frame
+except ImportError:  # pragma: no cover
+    cv2 = None
 import numpy as np
 
 from gestures import classify as classify_gesture
@@ -310,6 +313,29 @@ class HandTracker:
         payload.update({"tracking": True, "t": round(t, 3), "fps": round(self.fps, 1), "aspect": round(w / h, 4),
                         "frame": [w, h], "hands": hands, "warnings": warn, "held": False})
         return payload, warn
+
+    def process_detections(self, detections, w, h, t):
+        """Inti step() tanpa OpenCV: dipakai versi web, di mana MediaPipe berjalan di JavaScript.
+        detections: [{"lm": array 21x3 (x,y,z ternormalisasi, gambar sudah dicerminkan), "world": array 21x3 atau None,
+                      "label": "Left"/"Right", "score": float}]. Mengembalikan payload seperti step()."""
+        if self.prev_t is not None:
+            self.fps = 0.9 * self.fps + 0.1 * (1.0 / max(t - self.prev_t, 1e-3))
+        self.prev_t = t
+        if detections:
+            ids = self._assign(detections, t)
+            hands = [self._hand_payload(d["lm"], d["world"], sid, lab, d["score"], w, h, t)
+                     for d, (sid, lab) in zip(detections, ids)]
+            hands.sort(key=lambda x: x["slot"])
+            payload, _ = self._result(hands, t, w, h)
+            self.last_payload, self.last_seen = payload, t
+            return payload
+        if self.last_payload is not None and t - self.last_seen <= float(self.tc["grace_s"]):
+            payload = dict(self.last_payload)
+            payload.update({"t": round(t, 3), "fps": round(self.fps, 1), "held": True})
+            return payload
+        self._clear()
+        self.last_payload = None
+        return {"tracking": False, "fps": round(self.fps, 1), "aspect": w / h, "frame": [w, h], "hands": []}
 
     def step(self, frame, t):
         if self.prev_t is not None:

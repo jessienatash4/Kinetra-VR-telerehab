@@ -9,13 +9,14 @@ Semua data disimpan LOKAL di folder data/ (data kesehatan: jangan diunggah tanpa
 import csv
 import io
 import json
+import os
 import re
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(os.environ.get("KINETRA_DATA") or (Path(__file__).parent / "data"))
 SESS_DIR = DATA / "sessions"
 RAW_DIR = DATA / "raw"
 JSONL = DATA / "sessions.jsonl"
