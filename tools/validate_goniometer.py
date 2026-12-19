@@ -77,15 +77,16 @@ def fmt(s):
             f"≤5°: {s['within5']:.0f}%  ≤10°: {s['within10']:.0f}%")
 
 
-def report(pairs, title):
+def report(pairs, title, dummy=False):
     """pairs: list of (joint_label, kinetra, goniometer). Mengembalikan teks markdown."""
     lines = [f"# {title}", ""]
     allk = [p[1] for p in pairs]
     allg = [p[2] for p in pairs]
     s = stats(allk, allg)
     lines += ["## Ringkasan (semua sendi)", "", fmt(s), "",
-              f"**Kalimat untuk slide:** {s['within10']:.0f}% pengukuran sudut sendi Kinetra berada dalam ±10° dari goniometer "
-              f"(MAE {s['mae']:.1f}°, ICC {s['icc']:.2f}, n = {s['n']} pasang pengukuran).", "",
+              ("**DATA DUMMY (SINTETIS): angka ini hasil simulasi, BUKAN hasil validasi dan tidak boleh dikutip.**" if dummy else
+               f"**Kalimat untuk slide:** {s['within10']:.0f}% pengukuran sudut sendi Kinetra berada dalam ±10° dari goniometer "
+               f"(MAE {s['mae']:.1f}°, ICC {s['icc']:.2f}, n = {s['n']} pasang pengukuran)."), "",
               "## Per jenis sendi", "", "| Sendi | n | MAE (°) | Bias (°) | LoA bawah | LoA atas | ICC | ≤5° (%) | ≤10° (%) |",
               "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for lab in sorted({p[0] for p in pairs}):
@@ -195,12 +196,17 @@ def load_pairs(kin_path=KIN, gon_path=GON):
 
 
 def cmd_analyze(a):
+    global VAL, KIN, GON
+    if a.dir:
+        VAL = Path(a.dir)
+        KIN, GON = VAL / "kinetra_angles.csv", VAL / "goniometer.csv"
     if not KIN.exists() or not GON.exists():
         sys.exit("Butuh data/validation/kinetra_angles.csv (hasil capture) dan goniometer.csv (hasil template + isian).")
-    pairs, miss = load_pairs()
+    pairs, miss = load_pairs(KIN, GON)
     if len(pairs) < 10:
         sys.exit(f"Baru {len(pairs)} pasangan lengkap (butuh minimal 10, idealnya 100 atau lebih). Belum diisi/tidak cocok: {miss}.")
-    text, s = report(pairs, "Validasi sudut sendi Kinetra terhadap goniometer")
+    text, s = report(pairs, "CONTOH DUMMY (sintetis), bukan hasil validasi" if a.dummy else "Validasi sudut sendi Kinetra terhadap goniometer",
+                     dummy=a.dummy)
     out = VAL / "summary.md"
     out.write_text(text, encoding="utf-8")
     print(text)
@@ -235,7 +241,10 @@ def main():
     c.add_argument("--countdown", type=float, default=3.0); c.add_argument("--seconds", type=float, default=3.0)
     c.add_argument("--demo", action="store_true", help="tanpa kamera (uji alat)"); c.add_argument("--no-window", action="store_true")
     c.set_defaults(fn=cmd_capture)
-    sub.add_parser("analyze").set_defaults(fn=cmd_analyze)
+    an = sub.add_parser("analyze")
+    an.add_argument("--dir", help="folder berisi kinetra_angles.csv dan goniometer.csv (bawaan: data/validation)")
+    an.add_argument("--dummy", action="store_true", help="tandai hasil sebagai data dummy (tanpa kalimat untuk dikutip)")
+    an.set_defaults(fn=cmd_analyze)
     sub.add_parser("selftest").set_defaults(fn=cmd_selftest)
     a = p.parse_args()
     a.fn(a)

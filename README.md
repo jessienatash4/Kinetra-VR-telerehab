@@ -100,7 +100,7 @@ Every session produces numbers that describe how the patient performed the VR ta
 
 | Question | Measure | Status |
 | --- | --- | --- |
-| Does Kinetra measure joint angles accurately? | ICC, bias, limits of agreement and the share of readings within ±5° and ±10° of a goniometer in healthy volunteers (`tools/validate_goniometer.py`, protocol in `docs/validasi-goniometer.md`) | Planned; tool ready |
+| Does Kinetra measure joint angles accurately? | ICC, bias, limits of agreement and the share of readings within ±5° and ±10° of a goniometer in healthy volunteers (`tools/validate_goniometer.py`, protocol in `docs/validasi-goniometer.md`) | Planned; tool ready. `data/validation/contoh_dummy/` holds synthetic example data only (not a result) |
 | Is it usable and comfortable? | System Usability Scale (SUS), Simulator Sickness Questionnaire (SSQ) | Planned |
 | Do patients keep using it? | Sessions completed, minutes and repetitions per week; adverse events | Recorded by the app; study planned |
 | Does performance improve across the program? | The per-session numbers above, first session against last | Recorded by the app |
@@ -235,7 +235,7 @@ Kinetra-VR-telerehab/
 ├── reporting.py       # Saving sessions, recommendations, CSV
 ├── config.json        # All adjustable settings
 ├── static/            # Laptop page, phone page, report page, 3D scene (js/vr.js)
-├── tools/             # analyze_baseline.py, validate_goniometer.py, build_web.py
+├── tools/             # analyze_baseline.py, validate_goniometer.py, make_dummy_validation.py, build_web.py
 ├── docs/              # Project handoff document
 ├── data/              # Sessions and raw recordings (local, not for GitHub)
 └── *.glb              # 3D models (hand, easel, view)
