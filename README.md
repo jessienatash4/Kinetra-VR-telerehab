@@ -70,6 +70,44 @@ Kinetra has four activities, chosen to cover the levels of occupational therapy 
 5. **Scoring.** `evaluator.py` turns the signals into flexibility, smoothness (jitter and jerk), speed and range-of-motion scores, and a live status. `paint.py` handles the painting stages, guide lines, path accuracy (score and RMSE), active time and canvas coverage. `mirror.py` handles mirror-therapy repetitions, points, stars, onset latency and symmetry. `balok.py` and `koin.py` run the block and coin worlds on the server (positions, partition and piggy-bank contact, counts, blocks or coins per minute, placement accuracy, dropped objects); the phone only draws what the server sends. Counting is done from virtual contact, not from the camera, so it is not affected by fingers covering each other. Only the pinch and the pinch point are read from the hand. `grasp.py` holds the shared pinch and coordinate helpers. The blocks score is not equivalent to the Box and Block Test until a validity study is done.
 6. **Reporting.** `reporting.py` saves each session to `data/`, generates recommendations, and feeds the report page.
 
+## Outcome measures
+
+[#outcome-measures](#outcome-measures)
+
+Every session produces numbers that describe how the patient performed the VR task. The report page plots them over sessions (flexibility, smoothness, accuracy, jitter), exports them as CSV, and marks each session as `baik` (good) or `perlu penyesuaian` (needs adjustment) against the thresholds in `config.json` under `targets` (flexibility 80%, smoothness 80%, range of motion 85°, speed 14 cm/s). A session also needs jitter below `calibration.jitter_bad`, and path accuracy of at least 60% in the guided painting stages. Recommendations are generated for the therapist to review.
+
+**Measures common to all activities**
+
+| Measure | What it shows |
+| --- | --- |
+| Duration, repetitions, sessions | Training dose and adherence. Totals per patient can be summed from the saved sessions. |
+| Flexibility (%) | Peak finger flexion against the exercise target. Not used for pass or fail in mirror therapy, blocks and coins. |
+| Smoothness (%), jitter, jerk | How steady the movement is. High jitter also warns that tracking was poor (light, distance). |
+| Speed (cm/s) | Wrist speed, converted from palm size. |
+| Range of motion (degrees) | 90th percentile of finger range in the session. |
+| Joint ROM (`rom_sendi`) | Peak angle per joint (finger MCP, PIP, DIP; thumb MCP, IP) and its percentage of the normative limit. |
+
+**Measures specific to each activity**
+
+| Activity | Measures |
+| --- | --- |
+| Painting | Path accuracy (%) and RMSE (mm) against the guide in the guided stages; active painting time and canvas coverage (%) in all stages. |
+| Mirror therapy | Points and stars; repetitions completed at the chosen tempo; onset latency of the affected side (s); symmetry (%); how many times the affected side followed out of the chances it had. |
+| Moving blocks | Blocks moved; blocks per minute; blocks released from height; median transport time. |
+| Coins into piggy bank | Coins in against the target; coins per minute; placement accuracy (%); coins dropped; median pinch time. |
+
+**How to read these numbers.** They describe performance in the VR tasks and how it changes in the same patient from session to session, together with the dose of practice. They do not yet show that Kinetra improves hand function, and a rise over sessions can also come from learning the game. The questions below need the planned studies, with clinical scales scored outside the app.
+
+| Question | Measure | Status |
+| --- | --- | --- |
+| Does Kinetra measure joint angles accurately? | ICC, bias and limits of agreement against a goniometer in healthy volunteers | Planned |
+| Is it usable and comfortable? | System Usability Scale (SUS), Simulator Sickness Questionnaire (SSQ) | Planned |
+| Do patients keep using it? | Sessions completed, minutes and repetitions per week; adverse events | Recorded by the app; study planned |
+| Does performance improve across the program? | The per-session numbers above, first session against last | Recorded by the app |
+| Does hand function improve? | Fugl-Meyer UE, ARAT, Box and Block Test, COPM, Modified Ashworth Scale (scored by the therapist) before and after | Planned, outside the app |
+
+The block and coin scores are computed by the VR engine and are not equivalent to the Box and Block Test until they are validated.
+
 ## Installation
 
 [#installation](#installation)
