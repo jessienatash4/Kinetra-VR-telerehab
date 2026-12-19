@@ -26,6 +26,8 @@ files = []
 for m in PY_MODULES:
     shutil.copy(ROOT / f"{m}.py", OUT / "py" / f"{m}.py")
     files.append(f"{m}.py")
+shutil.copy(ROOT / "web" / "intro.jpg", OUT / "intro.jpg")
+shutil.copy(ROOT / "web" / "intro.html", OUT / "index.html")
 shutil.copy(ROOT / "web" / "webengine.py", OUT / "py" / "webengine.py")
 files.append("webengine.py")
 shutil.copy(ROOT / "config.json", OUT / "py" / "config.json")
@@ -41,13 +43,13 @@ def fix(text):
     return text.replace('"/static/', '"static/').replace("'/static/", "'static/")
 
 
-for page, name in (("index.html", "index.html"), ("phone.html", "phone.html"), ("report.html", "report.html")):
+for page, name in (("index.html", "app.html"), ("phone.html", "phone.html"), ("report.html", "report.html")):
     t = (ROOT / "static" / page).read_text(encoding="utf-8")
     t = t.replace(NET, WEBNET if page != "report.html" else '<script src="web/webnet.js"></script>')
     if page == "report.html":
         t = t.replace('<script src="/static/js/common.js"></script>', '<script src="web/webnet.js"></script>\n<script src="/static/js/common.js"></script>', 1)
     t = fix(t)
-    t = t.replace('href="/report"', 'href="report.html"').replace('href="/"', 'href="index.html"')
+    t = t.replace('href="/report"', 'href="report.html"').replace('href="/"', 'href="app.html"')
     t = t.replace('href="/api/sessions.csv"', 'href="#csv"')
     t = t.replace('src="/frame"', f'src="{PIXEL}"')
     (OUT / name).write_text(t, encoding="utf-8")
